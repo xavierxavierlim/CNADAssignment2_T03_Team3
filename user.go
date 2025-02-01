@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
@@ -42,7 +43,7 @@ func sendVerificationEmail(email, token string) {
 
 	// Set up the email sender and SMTP server
 	senderEmail := "frostreact@gmail.com" // sender email
-	senderPassword := "pkgrjdjeoctevvmv"  //password retrieved from app password
+	senderPassword := "opwaivxpbyzdzdgo"  //password retrieved from app password
 	smtpServer := "smtp.gmail.com"
 	smtpPort := "587" // Gmail's SMTP port
 
@@ -71,14 +72,14 @@ func verifyHandler(w http.ResponseWriter, r *http.Request) {
 	var userID int
 
 	// Check if the token matches any user
-	err := userdb.QueryRow("SELECT id FROM users WHERE verification_token = ?", token).Scan(&userID)
+	err := userdb.QueryRow("SELECT id FROM User WHERE verification_token = ?", token).Scan(&userID)
 	if err != nil {
 		http.Error(w, "Invalid or expired token", http.StatusBadRequest)
 		return
 	}
 
 	// Mark the user as verified
-	_, err = userdb.Exec("UPDATE users SET is_verified = TRUE WHERE id = ?", userID)
+	_, err = userdb.Exec("UPDATE User SET is_verified = TRUE WHERE id = ?", userID)
 	if err != nil {
 		http.Error(w, "Error verifying user", http.StatusInternalServerError)
 		return
@@ -131,94 +132,66 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 		// Parse the form values
 		username := r.FormValue("username")
 		email := r.FormValue("email")
+		dob := r.FormValue("dob")
+		contact := r.FormValue("contact")
 		password := r.FormValue("password")
-		log.Printf("Received registration data: username=%s, email=%s", username, email)
+		log.Printf("Received registration data: username=%s, email=%s, dob=%s, contact=%s", username, email, dob, contact)
 
-		// Check if the username already exists in the database
+		// Check if username already exists
 		var existingUsername string
-		err := userdb.QueryRow("SELECT username FROM users WHERE username = ?", username).Scan(&existingUsername)
+		err := userdb.QueryRow("SELECT username FROM User WHERE username = ?", username).Scan(&existingUsername)
 		if err != sql.ErrNoRows {
-			// If the username exists, send an error message to the template
-			tmpl, err := template.ParseFiles("register.html")
-			if err != nil {
-				log.Printf("Template parsing error: %v\n", err)
-				http.Error(w, "Internal server error.", http.StatusInternalServerError)
-				return
-			}
-			// Pass error message to the template
-			tmpl.Execute(w, struct {
-				ErrorMessage string
-			}{ErrorMessage: "Username is already taken. Please try another one."})
+			renderError(w, "Username is already taken.")
 			return
 		}
 
-		// Check if the email already exists in the database
+		// Check if email already exists
 		var existingEmail string
-		err = userdb.QueryRow("SELECT email FROM users WHERE email = ?", email).Scan(&existingEmail)
+		err = userdb.QueryRow("SELECT email FROM User WHERE email = ?", email).Scan(&existingEmail)
 		if err != sql.ErrNoRows {
-			// If the email exists, send an error message to the template
-			tmpl, err := template.ParseFiles("register.html")
-			if err != nil {
-				log.Printf("Template parsing error: %v\n", err)
-				http.Error(w, "Internal server error.", http.StatusInternalServerError)
-				return
-			}
-			// Pass error message to the template
-			tmpl.Execute(w, struct {
-				ErrorMessage string
-			}{ErrorMessage: "Email is already in use. Please try another one."})
-			return
-		} else if !isValidEmail(email) {
-			// Render the registration page with an error message for invalid email format
-			tmpl, err := template.ParseFiles("register.html")
-			if err != nil {
-				log.Printf("Template parsing error: %v\n", err)
-				http.Error(w, "Internal server error.", http.StatusInternalServerError)
-				return
-			}
-			tmpl.Execute(w, struct {
-				ErrorMessage string
-			}{ErrorMessage: "Invalid email format."})
+			renderError(w, "Email is already in use.")
 			return
 		}
 
-		// Check if the password meets the required length (8 characters or more)
+		// Validate email format
+		if !isValidEmail(email) {
+			renderError(w, "Invalid email format.")
+			return
+		}
+
+		// Check if contact number already exists
+		var existingContact string
+		err = userdb.QueryRow("SELECT ContactNo FROM User WHERE ContactNo = ?", contact).Scan(&existingContact)
+		if err != sql.ErrNoRows {
+			renderError(w, "Contact number is already registered.")
+			return
+		}
+
+		// Validate password length (must be at least 8 characters)
 		if !isValidPassword(password) {
-			// Render the registration page with an error message for password length
-			tmpl, err := template.ParseFiles("register.html")
-			if err != nil {
-				log.Printf("Template parsing error: %v\n", err)
-				http.Error(w, "Internal server error.", http.StatusInternalServerError)
-				return
-			}
-			tmpl.Execute(w, struct {
-				ErrorMessage string
-			}{ErrorMessage: "Password needs to be at least 8 characters long."})
+			renderError(w, "Password must be at least 8 characters long.")
 			return
 		}
 
-		// Hash the password before storing it in the database for security
+		// Hash password
 		passwordHash := hashPassword(password)
-		log.Println("Password hashed successfully")
 
-		// Generate a unique verification token for email verification
+		// Generate verification token
 		verificationToken := generateVerificationToken()
-		log.Printf("Generated verification token: %s", verificationToken)
 
-		// Insert the user details into the database (username, email, hashed password, and verification token)
-		_, err = userdb.Exec("INSERT INTO users (username, email, password_hash, verification_token) VALUES (?, ?, ?, ?)",
-			username, email, passwordHash, verificationToken)
+		// Insert into database
+		_, err = userdb.Exec("INSERT INTO User (username, DateOfBirth, email, ContactNo, password_hash, verification_token) VALUES (?, ?, ?, ?, ?, ?)",
+			username, dob, email, contact, passwordHash, verificationToken)
 		if err != nil {
-			// If there's an error inserting into the database, return an error response
 			http.Error(w, "Failed to register user. Please try again.", http.StatusInternalServerError)
 			log.Printf("Error inserting user: %v\n", err)
 			return
 		}
 
-		// Send a verification email to the user with the verification token
+		// Send verification email
 		sendVerificationEmail(email, verificationToken)
 
-		// Registration is successful, inform the user and prompt them to check their email for verification
+		// Registration successful message
 		fmt.Fprintln(w, "Registration successful! Please check your email to verify your account.")
 	}
 }
@@ -256,14 +229,20 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 
 		// Declare variables to store user information retrieved from the database
 		var username string
-		var membershipTierID, userId int
+		var userId int
 		var storedPasswordHash string
 		var isVerified bool
 
 		// Query the database to retrieve the user data based on the provided email
-		err := userdb.QueryRow("SELECT id, username, membership_tier_id, password_hash, is_verified FROM users WHERE email = ?", email).
-			Scan(&userId, &username, &membershipTierID, &storedPasswordHash, &isVerified)
-
+		err := userdb.QueryRow("SELECT id, username, password_hash, is_verified FROM User WHERE email = ?", email).
+			Scan(&userId, &username, &storedPasswordHash, &isVerified)
+		if err == sql.ErrNoRows {
+			log.Println("No user found with email:", email)
+		} else if err != nil {
+			log.Printf("Database error: %v\n", err)
+		} else {
+			log.Println("User found:", username, "Stored Hash:", storedPasswordHash)
+		}
 		// If no user is found or if the password hashes do not match, send an error message
 		if err == sql.ErrNoRows || passwordHash != storedPasswordHash {
 			// Parse the login template again and display an error message
@@ -322,11 +301,55 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		// Log the successful login event
-		log.Printf("User logged in: %s with Membership Tier ID: %d and user id: %d \n", username, membershipTierID, userId)
+		log.Printf("User logged in: %s with Membership Tier ID: %d and user id: %d \n", username, userId)
 
 		// Redirect the user to the homepage or dashboard after successful login
 		http.Redirect(w, r, "/home", http.StatusSeeOther)
 	}
+}
+
+// homeHandler renders the home page after verifying if the user is logged in
+func homeHandler(w http.ResponseWriter, r *http.Request) {
+	// Retrieve session data
+	session, _ := store.Get(r, "user-session")
+	log.Printf("Session values after login: %v", session.Values)
+
+	// Check if the user is logged in
+	loggedIn, _ := session.Values["loggedIn"].(bool)
+	username, _ := session.Values["username"].(string)
+
+	// If user is not logged in, redirect to login page
+	if !loggedIn {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	// Parse and render the home page template
+	tmpl, err := template.ParseFiles("home.html")
+	if err != nil {
+		// If there is an error parsing the template, log it and return an internal server error
+		log.Printf("Template parsing error: %v\n", err)
+		http.Error(w, "Internal server error.", http.StatusInternalServerError)
+		return
+	}
+
+	// Execute the template with user data (login status, username, and membership tier)
+	tmpl.Execute(w, struct {
+		isLoggedIn     bool
+		Username       string
+		MembershipTier string
+	}{
+		isLoggedIn: loggedIn,
+		Username:   username,
+	})
+
+	// Send a success message as a JSON response (for any possible API integration)
+	response := struct {
+		Message string `json:"message"`
+	}{"Login successful"}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(response)
 }
 
 // logoutHandler logs the user out by clearing the session and redirecting to the login page
@@ -344,4 +367,12 @@ func logoutHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Redirect the user to the login page after logging out
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
+}
+
+// Helper function to render error messages
+func renderError(w http.ResponseWriter, message string) {
+	tmpl, _ := template.ParseFiles("register.html")
+	tmpl.Execute(w, struct {
+		ErrorMessage string
+	}{ErrorMessage: message})
 }

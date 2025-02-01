@@ -1,0 +1,38 @@
+--database tbc
+CREATE DATABASE UserServiceDB;
+USE UserServiceDB;
+
+CREATE TABLE User (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    DateOfBirth DATE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    ContactNo VARCHAR(15) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    verification_token VARCHAR(255),
+    is_verified BOOLEAN DEFAULT FALSE
+
+	
+);
+
+CREATE DATABASE AssessmentServiceDB;
+USE AssessmentDB;
+
+CREATE TABLE Assessment (
+    AssessmentID INT PRIMARY KEY,
+    Description VARCHAR(255) NOT NULL,
+    Type VARCHAR(255) NOT NULL – i.e. strength, balance, vision, hearing, etc.
+);
+
+CREATE DATABASE AssessmentResultServiceDB;
+USE AssessmentResultDB;
+
+CREATE TABLE AssessmentResult (
+    AssessmentResultID INT PRIMARY KEY,
+    UserID INT NOT NULL,
+    AssessmentID INT NOT NULL,
+    Scale INT NOT NULL, – 1 to 10 of the exercises 
+    Flagged INT NOT NULL, -- 0 or 1, 1 = serious case
+    FOREIGN KEY (UserID) REFERENCES UserServiceDB.Users(UserID), 
+    FOREIGN KEY (AssessmentID) REFERENCES AssessmentServiceDB.Assessment(AssessmentID)
+);
