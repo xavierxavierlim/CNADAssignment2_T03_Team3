@@ -11,8 +11,6 @@ CREATE TABLE User (
     password_hash VARCHAR(255) NOT NULL,
     verification_token VARCHAR(255),
     is_verified BOOLEAN DEFAULT FALSE
-
-	
 );
 
 CREATE DATABASE AssessmentServiceDB;
