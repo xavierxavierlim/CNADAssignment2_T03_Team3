@@ -21,12 +21,15 @@ var reservationdb *sql.DB
 var billingdb *sql.DB
 var promotiondb *sql.DB
 
+// AssessmentDB
+var assessmentdb *sql.DB
+
 // Initialize separate connections for each service
 func init() {
 	var err error
 
 	// User Service DB
-	dsnUser := "root:password123@tcp(127.0.0.1:3306)/UserServiceDB"
+	dsnUser := "root:password@tcp(127.0.0.1:3306)/UserServiceDB"
 	userdb, err = sql.Open("mysql", dsnUser)
 	if err != nil {
 		log.Fatalf("Error connecting to the User Service database: %v", err)
@@ -56,7 +59,10 @@ func startUserService() {
 	r.HandleFunc("/home", homeHandler)
 	r.HandleFunc("/verify", verifyHandler) // Email verification
 
-	fmt.Println("User Service running at http://localhost:8080 	")
+	// Assessment Service
+	r.HandleFunc("/assessment", assessmentHandler) // Email verification
+
+	fmt.Println("User Service running at http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", handlers.CORS(
 		handlers.AllowedOrigins([]string{
 			"http://localhost:8081", // Vehicle Service

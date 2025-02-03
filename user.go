@@ -376,3 +376,65 @@ func renderError(w http.ResponseWriter, message string) {
 		ErrorMessage string
 	}{ErrorMessage: message})
 }
+
+// Assessment Service not supposed to be in UserService, only here for testing - DONT TOUCH
+func assessmentHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		// Query the assessment details
+		rows, err := userdb.Query("SELECT AssessmentID, Description, Type FROM Assessment")
+		if err != nil {
+			log.Printf("Database error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		defer rows.Close()
+
+		// Define a slice to hold the results
+		var assessments []struct {
+			AssessmentID int
+			Description  string
+			Type         string
+		}
+
+		// Loop through all rows and append them to the assessments slice
+		for rows.Next() {
+			var assessment struct {
+				AssessmentID int
+				Description  string
+				Type         string
+			}
+			err := rows.Scan(&assessment.AssessmentID, &assessment.Description, &assessment.Type)
+			if err != nil {
+				log.Printf("Row scan error: %v\n", err)
+				http.Error(w, "Internal server error.", http.StatusInternalServerError)
+				return
+			}
+			assessments = append(assessments, assessment)
+		}
+		if err := rows.Err(); err != nil {
+			log.Printf("Row iteration error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+
+		// Parse the assessment template
+		tmpl, err := template.ParseFiles("assessment.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+
+		// Serve the assessment page with the assessments data
+		tmpl.Execute(w, struct {
+			Assessments []struct {
+				AssessmentID int
+				Description  string
+				Type         string
+			}
+		}{
+			Assessments: assessments,
+		})
+		return
+	}
+}

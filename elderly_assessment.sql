@@ -13,14 +13,30 @@ CREATE TABLE User (
     is_verified BOOLEAN DEFAULT FALSE
 );
 
+-- Assessment table not supposed to be under UserServiceDB, only here for testing
+CREATE TABLE Assessment (
+    AssessmentID INT PRIMARY KEY,
+    Description VARCHAR(255) NOT NULL,
+    Type VARCHAR(255) NOT NULL 
+);
+INSERT INTO Assessment VALUES (1, 'Raise your knee slightly and rate the easiness from 1 to 10', 'Mobility');
+INSERT INTO Assessment VALUES (2, 'Do a squat from a standing position and rate the easiness from 1 to 10', 'Strength');
+INSERT INTO Assessment VALUES (3, 'Balance on one leg and rate the easiness from 1 to 10', 'Balance');
+
+
 CREATE DATABASE AssessmentServiceDB;
-USE AssessmentDB;
+USE AssessmentServiceDB;
 
 CREATE TABLE Assessment (
     AssessmentID INT PRIMARY KEY,
     Description VARCHAR(255) NOT NULL,
-    Type VARCHAR(255) NOT NULL – i.e. strength, balance, vision, hearing, etc.
+    Type VARCHAR(255) NOT NULL 
 );
+
+INSERT INTO Assessment VALUES (1, 'Raise your knee slightly and rate the easiness from 1 to 10', 'Mobility');
+INSERT INTO Assessment VALUES (2, 'Do a squat from a standing position and rate the easiness from 1 to 10', 'Strength');
+INSERT INTO Assessment VALUES (3, 'Balance on one leg and rate the easiness from 1 to 10', 'Balance');
+
 
 CREATE DATABASE AssessmentResultServiceDB;
 USE AssessmentResultDB;
