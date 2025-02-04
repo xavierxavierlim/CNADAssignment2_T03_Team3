@@ -23,6 +23,17 @@ INSERT INTO Assessment VALUES (1, 'Raise your knee slightly and rate the easines
 INSERT INTO Assessment VALUES (2, 'Do a squat from a standing position and rate the easiness from 1 to 10', 'Strength');
 INSERT INTO Assessment VALUES (3, 'Balance on one leg and rate the easiness from 1 to 10', 'Balance');
 
+-- Assessment Results table not supposed to be under UserServiceDB, only here for testing
+CREATE TABLE AssessmentResult (
+    AssessmentResultID INT AUTO_INCREMENT PRIMARY KEY,
+    UserID INT NOT NULL,
+    AssessmentID INT NOT NULL,
+    Scale INT NOT NULL, 
+    DateAdded DateTime NOT NULL,
+    FOREIGN KEY (UserID) REFERENCES UserServiceDB.User(id), 
+    FOREIGN KEY (AssessmentID) REFERENCES AssessmentServiceDB.Assessment(AssessmentID)
+);
+SELECT * FROM AssessmentResult;
 
 CREATE DATABASE AssessmentServiceDB;
 USE AssessmentServiceDB;
@@ -42,11 +53,11 @@ CREATE DATABASE AssessmentResultServiceDB;
 USE AssessmentResultDB;
 
 CREATE TABLE AssessmentResult (
-    AssessmentResultID INT PRIMARY KEY,
+    AssessmentResultID INT AUTO_INCREMENT PRIMARY KEY,
     UserID INT NOT NULL,
     AssessmentID INT NOT NULL,
-    Scale INT NOT NULL, – 1 to 10 of the exercises 
-    Flagged INT NOT NULL, -- 0 or 1, 1 = serious case
-    FOREIGN KEY (UserID) REFERENCES UserServiceDB.Users(UserID), 
+    Scale INT NOT NULL, 
+    DateAdded DateTime NOT NULL,
+    FOREIGN KEY (UserID) REFERENCES UserServiceDB.User(id), 
     FOREIGN KEY (AssessmentID) REFERENCES AssessmentServiceDB.Assessment(AssessmentID)
 );

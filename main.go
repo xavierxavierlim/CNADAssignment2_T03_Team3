@@ -60,7 +60,10 @@ func startUserService() {
 	r.HandleFunc("/verify", verifyHandler) // Email verification
 
 	// Assessment Service
-	r.HandleFunc("/assessment", assessmentHandler) // Email verification
+	r.HandleFunc("/assessment", assessmentHandler)
+
+	// Assessment Result Service
+	r.HandleFunc("/assessmentresult", assessmentResultHandler)
 
 	fmt.Println("User Service running at http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", handlers.CORS(

@@ -36,7 +36,7 @@
     </head>
     <body>
         <h1>Assessment List</h1>
-        <form action="/submit-ratings" method="POST">
+        <form action="/assessmentresult" method="POST">
             <table>
                 <thead>
                     <tr>
@@ -50,19 +50,19 @@
                     {{range .Assessments}}
                     <tr>
                         <td>
-                            {{.AssessmentID}}
-                            <input type="hidden" name="assessment_id" value="{{.AssessmentID}}">
+                            <input type="hidden" name="assessment_id[]" value="{{.AssessmentID}}">
+                            {{.AssessmentID}} <!-- Visible for debugging -->
                         </td>
                         <td>{{.Description}}</td>
                         <td>{{.Type}}</td>
                         <td>
-                            <input type="number" name="rating" min="1" max="10" required>
+                            <input type="number" name="rating_{{.AssessmentID}}" min="1" max="10" required>
                         </td>
                     </tr>
                     {{end}}
                 </tbody>
             </table>
             <button type="submit">Submit Ratings</button>
-        </form>
+        </form>                      
     </body>
 </html>

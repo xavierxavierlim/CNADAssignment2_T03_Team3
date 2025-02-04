@@ -12,7 +12,9 @@ import (
 	"net/http"
 	"net/smtp"
 	"regexp"
+	"strconv"
 	"text/template"
+	"time"
 )
 
 // Hash password
@@ -436,5 +438,80 @@ func assessmentHandler(w http.ResponseWriter, r *http.Request) {
 			Assessments: assessments,
 		})
 		return
+	}
+}
+
+// Assessment Result Service not supposed to be in UserService, only here for testing - DONT TOUCH
+func assessmentResultHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		session, _ := store.Get(r, "user-session")
+		userID, _ := session.Values["UserID"].(int) // retrieve user ID from session
+
+		// Debugging: Log the retrieved userID from session
+		fmt.Printf("UserID retrieved from session: %s\n", userID)
+
+		// Parse the form first (this is required to read form data)
+		err := r.ParseForm()
+		if err != nil {
+			http.Error(w, "Error parsing form", http.StatusInternalServerError)
+			return
+		}
+
+		// Get all the assessment IDs from the form (this should be an array)
+		assessmentIDs := r.Form["assessment_id[]"]
+
+		// Debugging: Log the number of assessment IDs
+		fmt.Printf("Number of assessment IDs: %d\n", len(assessmentIDs))
+
+		// Get the current date and time for the DateAdded field
+		dateAdded := time.Now()
+
+		// If no assessments are present in the form, return an error
+		if len(assessmentIDs) == 0 {
+			http.Error(w, "No assessments found", http.StatusBadRequest)
+			return
+		}
+
+		// Loop through each assessment ID and rating
+		for _, assessmentID := range assessmentIDs {
+			// Generate the dynamic name for the rating input based on the assessment ID
+			ratingName := "rating_" + assessmentID
+			rating := r.FormValue(ratingName)
+
+			// Debugging: Log the rating retrieved for each assessment
+			fmt.Printf("Retrieved rating for assessment ID %s: %s\n", assessmentID, rating)
+
+			// Parse the scale to an integer (rating)
+			scaleInt, err := strconv.Atoi(rating)
+			if err != nil || scaleInt < 1 || scaleInt > 10 {
+				fmt.Printf("Invalid rating value for assessment ID %s: %s\n", assessmentID, rating)
+				http.Error(w, "Invalid rating scale", http.StatusBadRequest)
+				return
+			}
+
+			// Debugging: Log the values before inserting
+			fmt.Printf("Inserting: UserID = %s, AssessmentID = %s, Scale = %d, DateAdded = %s\n", userID, assessmentID, scaleInt, dateAdded)
+
+			// Prepare and execute the insert query for each assessment result
+			query := `INSERT INTO AssessmentResult (UserID, AssessmentID, Scale, DateAdded)
+                      VALUES (?, ?, ?, ?)`
+			_, err = userdb.Exec(query, userID, assessmentID, scaleInt, dateAdded)
+
+			// Debugging: Check if the query was successful
+			if err != nil {
+				fmt.Printf("Failed to insert assessment result for AssessmentID %s: %v\n", assessmentID, err)
+				http.Error(w, fmt.Sprintf("Failed to insert assessment result for AssessmentID %s", assessmentID), http.StatusInternalServerError)
+				return
+			}
+
+			// Debugging: Log success for each insert
+			fmt.Printf("Successfully inserted result for AssessmentID %s\n", assessmentID)
+		}
+
+		// Debugging: Log successful redirection
+		fmt.Println("All assessments inserted successfully. Redirecting to home.")
+		http.Redirect(w, r, "/home", http.StatusSeeOther)
+	} else {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 	}
 }
