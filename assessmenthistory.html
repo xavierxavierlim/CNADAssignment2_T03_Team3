@@ -1,0 +1,50 @@
+<html>
+    <head>
+        <title>Assessment History</title>
+        <style>
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 20px 0;
+                font-size: 18px;
+                text-align: left;
+            }
+            th, td {
+                padding: 12px;
+                border: 1px solid #ddd;
+            }
+            th {
+                background-color: #f4f4f4;
+            }
+            td {
+                text-align: center;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Assessment History</h1>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Assessment Result ID</th>
+                    <th>Assessment ID</th>
+                    <th>UserID</th>
+                    <th>Scale</th>
+                    <th>Date Added</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .AssessmentResults}}
+                <tr>
+                    <td>{{.AssessmentResultID}}</td>
+                    <td>{{.AssessmentID}}</td>
+                    <td>{{.UserID}}</td>
+                    <td>{{.Scale}}</td>
+                    <td>{{.DateAdded.Format "2006-01-02 15:04:05"}}</td> <!-- Format DateAdded -->
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </body>
+</html>

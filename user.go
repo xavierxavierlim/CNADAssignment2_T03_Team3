@@ -515,3 +515,89 @@ func assessmentResultHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 	}
 }
+
+// Assessment History not supposed to be in UserService, only here for testing - DONT TOUCH
+func assessmentHistoryHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		session, _ := store.Get(r, "user-session")
+		userID, _ := session.Values["UserID"].(int) // retrieve user ID from session
+
+		query := "SELECT AssessmentResultID, UserID, AssessmentID, Scale, DateAdded FROM AssessmentResult WHERE UserID = ?"
+
+		rows, err := userdb.Query(query, userID) // Pass userID as a parameter to the query
+		if err != nil {
+			log.Printf("Database error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		defer rows.Close()
+
+		// Define a slice to hold the results
+		var assessmentResults []struct {
+			AssessmentResultID int
+			UserID             int
+			AssessmentID       string
+			Scale              int
+			DateAdded          time.Time // Use time.Time directly
+		}
+
+		// Loop through all rows and append them to the assessments slice
+		for rows.Next() {
+			var AssessmentResult struct {
+				AssessmentResultID int
+				UserID             int
+				AssessmentID       string
+				Scale              int
+				DateAdded          time.Time // Use time.Time directly
+			}
+
+			var dateAddedRaw []byte // Raw byte slice for DateAdded
+
+			err := rows.Scan(&AssessmentResult.AssessmentResultID, &AssessmentResult.UserID, &AssessmentResult.AssessmentID, &AssessmentResult.Scale, &dateAddedRaw)
+			if err != nil {
+				log.Printf("Row scan error: %v\n", err)
+				http.Error(w, "Internal server error.", http.StatusInternalServerError)
+				return
+			}
+
+			// Convert the raw byte slice to time.Time (adjusting for your format)
+			parsedTime, err := time.Parse("2006-01-02 15:04:05", string(dateAddedRaw)) // Adjust format to "YYYY-MM-DD HH:MM:SS"
+			if err != nil {
+				log.Printf("Date parsing error: %v\n", err)
+				http.Error(w, "Internal server error.", http.StatusInternalServerError)
+				return
+			}
+
+			AssessmentResult.DateAdded = parsedTime
+			assessmentResults = append(assessmentResults, AssessmentResult)
+		}
+
+		if err := rows.Err(); err != nil {
+			log.Printf("Row iteration error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+
+		// Parse the assessment template
+		tmpl, err := template.ParseFiles("assessmenthistory.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+
+		// Serve the assessment page with the assessments data
+		tmpl.Execute(w, struct {
+			AssessmentResults []struct {
+				AssessmentResultID int
+				UserID             int
+				AssessmentID       string
+				Scale              int
+				DateAdded          time.Time
+			}
+		}{
+			AssessmentResults: assessmentResults,
+		})
+		return
+	}
+}
