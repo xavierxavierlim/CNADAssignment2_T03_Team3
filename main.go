@@ -29,7 +29,7 @@ func init() {
 	var err error
 
 	// User Service DB
-	dsnUser := "root:password@tcp(127.0.0.1:3306)/UserServiceDB"
+	dsnUser := "root:password123@tcp(127.0.0.1:3306)/UserServiceDB"
 	userdb, err = sql.Open("mysql", dsnUser)
 	if err != nil {
 		log.Fatalf("Error connecting to the User Service database: %v", err)
@@ -57,7 +57,11 @@ func startUserService() {
 	r.HandleFunc("/login", loginHandler)
 	r.HandleFunc("/logout", logoutHandler)
 	r.HandleFunc("/home", homeHandler)
+	r.HandleFunc("/profile", profileHandler)
 	r.HandleFunc("/verify", verifyHandler) // Email verification
+	r.HandleFunc("/resend-verification", resendVerificationHandler)
+	r.HandleFunc("/forgotPassword", forgotPasswordHandler) //forgot password page
+	r.HandleFunc("/resetPassword", resetPasswordHandler)   // reset password page
 
 	// Assessment Service
 	r.HandleFunc("/assessment", assessmentHandler)

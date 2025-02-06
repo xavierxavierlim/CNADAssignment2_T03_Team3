@@ -11,6 +11,7 @@ CREATE TABLE User (
     password_hash VARCHAR(255) NOT NULL,
     verification_token VARCHAR(255),
     is_verified BOOLEAN DEFAULT FALSE
+
 );
 
 -- Assessment table not supposed to be under UserServiceDB, only here for testing

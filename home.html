@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Better Call Volt - Dashboard</title>
+    <title>ElderCare</title>
     <style>
         /* Global Styles */
         body {
             font-family: 'Arial', sans-serif;
-            background-color: #f7f7f7;
+            background-color: #f4f4f4; /* Light gray background */
             margin: 0;
-            color: #333;
+            color: #333; /* Dark text for readability */
         }
 
         header {
-            background-color: #004494; /* Professional blue color */
+            background-color: rgb(39, 69, 104); /* Professional blue color */
             color: white;
             padding: 20px;
             display: flex;
@@ -42,7 +42,7 @@
 
         /* Welcome Section */
         .welcome {
-            background-color: #4a90e2; /* Lighter professional blue */
+            background-color: #2b425c; /* Lighter blue for contrast */
             color: white;
             text-align: center;
             padding: 80px 20px;
@@ -98,7 +98,7 @@
         /* Button Styles */
         .btn {
             display: inline-block;
-            background-color: #004494; /* Professional button color */
+            background-color: #004494; /* Professional blue button */
             color: white;
             padding: 12px 20px;
             border-radius: 5px;
@@ -109,7 +109,7 @@
         }
 
         .btn:hover {
-            background-color: #003377; /* Darken button color on hover */
+            background-color: #003377; /* Darker blue on hover */
         }
 
         footer {
@@ -128,7 +128,7 @@
 <body>
     <!-- Header -->
     <header>
-        <h1>Elderly</h1>
+        <h1>ElderCare</h1>
         <nav>
             <a href="/home">Home</a>
             <a href="/vehicles">Vehicles</a>
@@ -143,6 +143,7 @@
     <!-- Welcome Section -->
     <div class="welcome">
         <h2>Welcome, {{.Username}}!</h2>
+        <p>Your friendly self-assessment platform.</p>
     </div>
 
     <!-- Dashboard Content -->
@@ -151,7 +152,8 @@
 
         <div class="section">
             <h4>Your Rental History</h4>
-            <p>View your past rentals.</p> <a href="/rental" class="btn">View Rental History</a>
+            <p>View your past rentals.</p> 
+            <a href="/rental" class="btn">View Rental History</a>
         </div>
 
         <div class="section">
@@ -159,6 +161,7 @@
             <p>Explore our fleet of vehicles and find the perfect one for your next trip.</p>
             <a href="/vehicles" class="btn">View Vehicles</a>
         </div>
+
         <div class="section">
             <h4>Your Reservations</h4>
             <p>View your recent reservations.</p>
@@ -180,7 +183,7 @@
 
     <!-- Footer -->
     <footer>
-        &copy; 2024 Better Call Volt. All rights reserved.
+        &copy; 2024 ElderCare. All rights reserved.
     </footer>
 </body>
 </html>

@@ -6,111 +6,131 @@
     <title>Login</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f8f8; /* Light gray background */
             margin: 0;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
-        }
-    
-        .container {
-            background-color: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            width: 300px;
-        }
-    
-        h1 {
             color: #333;
+        }
+
+        .container {
+            background-color: #ffffff; /* White background for the form */
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #000000; /* Black color for high contrast */
+            font-size: 40px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .success {
+            color: green;
+            font-size: 18px;
             margin-bottom: 20px;
         }
-        .success {
-            color: red;
-            font-size: 14px;
-            margin-bottom: 15px;
-        }
+
         .error {
             color: red;
-            font-size: 14px;
-            margin-bottom: 15px;
+            font-size: 18px;
+            margin-bottom: 20px;
         }
-    
+
         form {
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 20px;
         }
-    
+
         input, button {
-            padding: 10px;
-            font-size: 14px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            width: calc(100% - 22px); /* Match width with padding */
-            box-sizing: border-box; /* Ensure consistent width */
-            margin: 0 auto; /* Center elements */
+            padding: 18px;
+            font-size: 20px; /* Larger text size */
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            background-color: #f2f2f2; /* Light gray for inputs */
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
-    
-        input:focus {
-            border-color: #0056b3;
+
+        input:focus, button:focus {
+            border-color: #0056b3; /* Blue border for focus */
+            box-shadow: 0 0 8px rgba(0, 86, 179, 0.6); /* Clear blue outline */
             outline: none;
         }
-    
+
         button {
-            background-color: #0056b3;
+            background-color: #0056b3; /* Strong blue for buttons */
             color: white;
             border: none;
             cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
         }
-    
+
         button:hover {
-            background-color: #004494;
+            background-color: #003e7d; /* Darker blue for hover */
         }
-    
+
         .links {
             display: flex;
             justify-content: space-between;
-            margin-top: 20px;
-            gap: 10px; /* Add space between the buttons */
+            margin-top: 25px;
+            gap: 20px;
         }
-    
+
         .links a {
             text-decoration: none;
-            font-size: 14px;
-        }
-    
-        .links a:hover {
-            text-decoration: none;
-        }
-    
-        .secondary-button {
-            background-color: #0056b3;
+            font-size: 20px; /* Larger font size for links */
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #0056b3; /* Blue background */
             color: white;
-            border: none;
-            padding: 10px;
-            font-size: 14px;
-            border-radius: 5px;
-            cursor: pointer;
+            width: 48%;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .links a:hover {
+            background-color: #003e7d; /* Darker blue on hover */
+        }
+
+        /* Forgot Password button styling */
+        .forgot-password {
+            display: block;
+            margin-top: 15px;
+            font-size: 18px;
+            color: #0056b3; /* Blue color */
             text-decoration: none;
-            flex: 1; /* Ensure buttons expand evenly */
+            font-weight: bold;
             text-align: center;
         }
-    
-        .secondary-button:hover {
-            background-color: #004494;
+
+        .forgot-password:hover {
+            text-decoration: underline;
+            color: #003e7d; /* Darker blue on hover */
         }
+
+        /* Accessibility: Add a gold outline for focus */
+        input:focus, button:focus {
+            outline: 3px solid #ffbf00; /* High contrast outline for focus */
+        }
+
     </style>
-    
-    
 </head>
 <body>
     <div class="container">
         <h1>Login</h1>
-        <!--success message after updating user -->
+        <!-- Success message after updating user -->
         {{if .Message}}
         <div class="success">{{.Message}}</div>
         {{end}}
@@ -127,6 +147,7 @@
             <a href="/index" class="secondary-button">Back</a>
             <a href="/register" class="secondary-button">Create an Account</a>
         </div>
+        <a href="/forgotPassword" class="forgot-password">Forgot your password?</a>
     </div>
 </body>
 </html>

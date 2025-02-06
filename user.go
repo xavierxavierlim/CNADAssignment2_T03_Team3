@@ -11,6 +11,7 @@ import (
 	"log"
 	"net/http"
 	"net/smtp"
+	"net/url"
 	"regexp"
 	"strconv"
 	"text/template"
@@ -24,7 +25,7 @@ func hashPassword(password string) string {
 	return hex.EncodeToString(hash.Sum(nil))
 }
 
-// generate token
+// Generate verification token with expiry
 func generateVerificationToken() string {
 	token := make([]byte, 32)
 	_, err := rand.Read(token)
@@ -68,18 +69,45 @@ func sendVerificationEmail(email, token string) {
 	}
 }
 
+// Send password reset email
+func sendResetPasswordEmail(email, token string) {
+	log.Printf("Sending password reset email to %s with token: %s\n", email, token)
+	link := fmt.Sprintf("http://localhost:8080/resetPassword?token=%s", token)
+	message := fmt.Sprintf("Subject: Password Reset\n\nClick on the following link to reset your password: %s", link)
+
+	senderEmail := "frostreact@gmail.com"
+	senderPassword := "opwaivxpbyzdzdgo" // Password retrieved from app password
+	smtpServer := "smtp.gmail.com"
+	smtpPort := "587"
+
+	auth := smtp.PlainAuth("", senderEmail, senderPassword, smtpServer)
+
+	err := smtp.SendMail(
+		smtpServer+":"+smtpPort,
+		auth,
+		senderEmail,
+		[]string{email},
+		[]byte(message),
+	)
+
+	if err != nil {
+		log.Printf("Error sending email: %v\n", err)
+	} else {
+		log.Printf("Sent reset password email to %s\n", email)
+	}
+}
+
 // Verify Handler
 func verifyHandler(w http.ResponseWriter, r *http.Request) {
 	token := r.URL.Query().Get("token")
 	var userID int
-
-	// Check if the token matches any user
+	log.Printf("Token from URL: %s", token)
+	// Validate token and check if token matches the user
 	err := userdb.QueryRow("SELECT id FROM User WHERE verification_token = ?", token).Scan(&userID)
 	if err != nil {
-		http.Error(w, "Invalid or expired token", http.StatusBadRequest)
+		http.Error(w, "Invalid token", http.StatusBadRequest)
 		return
 	}
-
 	// Mark the user as verified
 	_, err = userdb.Exec("UPDATE User SET is_verified = TRUE WHERE id = ?", userID)
 	if err != nil {
@@ -97,6 +125,35 @@ func verifyHandler(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, struct {
 		Message string
 	}{Message: "Your email has been successfully verified! You can now log in."})
+}
+
+// resend verification token
+func resendVerificationHandler(w http.ResponseWriter, r *http.Request) {
+	email := r.FormValue("email")
+
+	var userID int
+	var isVerified bool
+
+	err := userdb.QueryRow("SELECT id, is_verified FROM User WHERE email = ?", email).Scan(&userID, &isVerified)
+	if err == sql.ErrNoRows {
+		http.Error(w, "User not found", http.StatusNotFound)
+		return
+	}
+	if isVerified {
+		http.Error(w, "User already verified", http.StatusBadRequest)
+		return
+	}
+
+	// Generate new token
+	newToken := generateVerificationToken()
+	_, err = userdb.Exec("UPDATE User SET verification_token = ?, WHERE id = ?", newToken, userID)
+	if err != nil {
+		http.Error(w, "Failed to update token", http.StatusInternalServerError)
+		return
+	}
+
+	sendVerificationEmail(email, newToken)
+	fmt.Fprintln(w, "New verification email sent.")
 }
 
 // validate email address when user registers
@@ -138,10 +195,47 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 		contact := r.FormValue("contact")
 		password := r.FormValue("password")
 		log.Printf("Received registration data: username=%s, email=%s, dob=%s, contact=%s", username, email, dob, contact)
+		//check if user exists
+		var existingID int
+		var isVerified bool
+		err := userdb.QueryRow("SELECT id, is_verified FROM User WHERE email = ?", email).Scan(&existingID, &isVerified)
 
+		if err == nil { // User exists
+			if isVerified {
+				renderError(w, "Email is already registered and verified.")
+				return
+			}
+
+			// User exists but not verified -> Resend verification email
+			newToken := generateVerificationToken()
+			_, err := userdb.Exec("UPDATE User SET verification_token = ? WHERE id = ?", newToken, existingID)
+			if err != nil {
+				http.Error(w, "Failed to update token", http.StatusInternalServerError)
+				return
+			}
+			sendVerificationEmail(email, newToken)
+			fmt.Fprintln(w, "Verification email resent.")
+			return
+		} else if err != sql.ErrNoRows {
+			http.Error(w, "Database error", http.StatusInternalServerError)
+			return
+		}
+
+		// New user registration
+		hashedPassword := hashPassword(password)
+		token := generateVerificationToken()
+		_, err = userdb.Exec("INSERT INTO User (username, DateOfBirth, email, ContactNo, password_hash, verification_token) VALUES (?, ?, ?, ?, ?, ?)",
+			username, dob, email, contact, hashedPassword, token)
+		if err != nil {
+			http.Error(w, "Failed to register user", http.StatusInternalServerError)
+			return
+		}
+
+		sendVerificationEmail(email, token)
+		fmt.Fprintln(w, "Registration successful! Please check your email to verify your account.")
 		// Check if username already exists
 		var existingUsername string
-		err := userdb.QueryRow("SELECT username FROM User WHERE username = ?", username).Scan(&existingUsername)
+		err = userdb.QueryRow("SELECT username FROM User WHERE username = ?", username).Scan(&existingUsername)
 		if err != sql.ErrNoRows {
 			renderError(w, "Username is already taken.")
 			return
@@ -175,26 +269,6 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Hash password
-		passwordHash := hashPassword(password)
-
-		// Generate verification token
-		verificationToken := generateVerificationToken()
-
-		// Insert into database
-		_, err = userdb.Exec("INSERT INTO User (username, DateOfBirth, email, ContactNo, password_hash, verification_token) VALUES (?, ?, ?, ?, ?, ?)",
-			username, dob, email, contact, passwordHash, verificationToken)
-		if err != nil {
-			http.Error(w, "Failed to register user. Please try again.", http.StatusInternalServerError)
-			log.Printf("Error inserting user: %v\n", err)
-			return
-		}
-
-		// Send verification email
-		sendVerificationEmail(email, verificationToken)
-
-		// Registration successful message
-		fmt.Fprintln(w, "Registration successful! Please check your email to verify your account.")
 	}
 }
 
@@ -378,6 +452,245 @@ func renderError(w http.ResponseWriter, message string) {
 		ErrorMessage string
 	}{ErrorMessage: message})
 }
+
+// profileHandler handles the user's profile page (view and update)
+func profileHandler(w http.ResponseWriter, r *http.Request) {
+	// Retrieve session data
+	session, _ := store.Get(r, "user-session")
+	loggedIn, _ := session.Values["loggedIn"].(bool)
+	username, _ := session.Values["username"].(string)
+
+	// If the user is not logged in, redirect to login page
+	if !loggedIn {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	// Data structure for template
+	type ProfileData struct {
+		Username     string
+		Email        string
+		DateOfBirth  string
+		ContactNo    string
+		ErrorMessage string
+		Message      string
+	}
+
+	// Handle GET request: Fetch and display the current profile details
+	if r.Method == http.MethodGet {
+		var email, dateOfBirth, contactNo string
+		err := userdb.QueryRow(
+			"SELECT username,email, DateOfBirth, ContactNo FROM User WHERE username = ?",
+			username,
+		).Scan(&username, &email, &dateOfBirth, &contactNo)
+		if err != nil {
+			log.Printf("Error fetching user details: %v", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+
+		// Render the profile page
+		tmpl, err := template.ParseFiles("profile.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+
+		tmpl.Execute(w, ProfileData{
+			Username:     username,
+			Email:        email,
+			DateOfBirth:  dateOfBirth,
+			ContactNo:    contactNo,
+			ErrorMessage: "",
+			Message:      "", // No message on initial page load
+		})
+	} else if r.Method == http.MethodPost {
+		var membershipTier string
+		err := userdb.QueryRow(
+			"SELECT (SELECT name FROM membership_tiers WHERE id = membership_tier_id) AS membership_tier FROM users WHERE username = ?",
+			username,
+		).Scan(&membershipTier)
+		if err != nil {
+			log.Printf("Error fetching user details: %v", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		// Handle POST request: Process profile updates
+		newUsername := r.FormValue("username")
+		newEmail := r.FormValue("email")
+		newPassword := r.FormValue("password")
+		newContactNo := r.FormValue("contactNo")
+
+		// Validate the new email
+		if !isValidEmail(newEmail) {
+			tmpl, _ := template.ParseFiles("profile.html")
+			tmpl.Execute(w, ProfileData{
+				Username:     newUsername,
+				Email:        newEmail,
+				ContactNo:    newContactNo,
+				ErrorMessage: "Invalid email address.",
+				Message:      "",
+			})
+			return
+		}
+		// Validate the new password (only if provided)
+		if newPassword != "" && !isValidPassword(newPassword) {
+			tmpl, _ := template.ParseFiles("profile.html")
+			tmpl.Execute(w, ProfileData{
+				Username:     username,
+				Email:        newEmail,
+				ContactNo:    newContactNo,
+				ErrorMessage: "New password must be at least 8 characters long.",
+				Message:      "",
+			})
+			return
+		}
+		// Check if the new username is already taken
+		if newUsername != username {
+			var existingId int
+			err := userdb.QueryRow("SELECT id FROM User WHERE username = ?", newUsername).Scan(&existingId)
+			if err == nil {
+				// Render the page with an error message
+				tmpl, _ := template.ParseFiles("profile.html")
+				tmpl.Execute(w, ProfileData{
+					Username:     username,
+					Email:        newEmail,
+					ContactNo:    newContactNo, // Keep the original membership tier
+					ErrorMessage: "Username already taken.",
+					Message:      "",
+				})
+				return
+			}
+		}
+
+		// Prepare SQL query to update the user's profile
+		query := "UPDATE User SET username = ?, email = ?"
+		args := []interface{}{newUsername, newEmail}
+
+		// If a new password is provided, hash it and include it in the query
+		if newPassword != "" {
+			passwordHash := hashPassword(newPassword)
+			query += ", password_hash = ?"
+			args = append(args, passwordHash)
+		}
+
+		// Add condition to update the current user
+		query += " WHERE username = ?"
+		args = append(args, username)
+
+		_, err = userdb.Exec(query, args...)
+		if err != nil {
+			log.Printf("Error updating user profile: %v", err)
+			http.Error(w, "Failed to update profile. Please try again.", http.StatusInternalServerError)
+			return
+		}
+
+		// Clear the session and log the user out
+		session.Options.MaxAge = -1 // Invalidate session
+		session.Save(r, w)
+
+		// Redirect to login page with success message
+		http.Redirect(w, r, "/login?message=Profile updated successfully. Please log in again.", http.StatusSeeOther)
+	}
+}
+
+// Forgot Password Handler
+func forgotPasswordHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+
+		// Serve forgot password form
+		tmpl, err := template.ParseFiles("forgotPassword.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, nil)
+		return
+	}
+
+	if r.Method == http.MethodPost {
+		email := r.FormValue("email")
+
+		var userID int
+		err := userdb.QueryRow("SELECT id FROM User WHERE email = ?", email).Scan(&userID)
+
+		if err == sql.ErrNoRows {
+			http.Error(w, "User not found", http.StatusNotFound)
+			return
+		}
+
+		// Generate reset token
+		resetToken := generateVerificationToken()
+		_, err = userdb.Exec("UPDATE User SET reset_token = ? WHERE email = ?",
+			resetToken, email)
+
+		if err != nil {
+			http.Error(w, "Failed to generate reset token", http.StatusInternalServerError)
+			return
+		}
+
+		// Send reset password email
+		sendResetPasswordEmail(email, resetToken)
+
+		fmt.Fprintln(w, "Password reset email sent.")
+	}
+}
+
+// Reset Password Handler
+func resetPasswordHandler(w http.ResponseWriter, r *http.Request) {
+	log.Printf("Incoming request: %s %s", r.Method, r.URL.Path)
+	token := r.URL.Query().Get("token")
+	if token == "" {
+		token = r.FormValue("token") // Retrieve from form if not in URL
+	}
+	token, err := url.QueryUnescape(token)
+	if err != nil {
+		log.Printf("Token decoding error: %v\n", err)
+		http.Error(w, "Invalid token", http.StatusBadRequest)
+		return
+	}
+
+	var userID int
+
+	err = userdb.QueryRow("SELECT id FROM User WHERE reset_token = ?", token).Scan(&userID)
+
+	if err == sql.ErrNoRows {
+		http.Error(w, "Invalid or expired token", http.StatusBadRequest)
+		return
+	}
+
+	if r.Method == http.MethodGet {
+		// Serve reset password form with the token
+		tmpl, err := template.ParseFiles("resetPassword.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, struct{ Token string }{Token: token})
+		return
+	}
+
+	if r.Method == http.MethodPost {
+		newPassword := r.FormValue("new-password")
+		hashedPassword := hashPassword(newPassword)
+
+		// Update the password in the database
+		_, err = userdb.Exec("UPDATE User SET password_hash = ?, reset_token = NULL WHERE id = ?",
+			hashedPassword, userID)
+
+		if err != nil {
+			http.Error(w, "Failed to reset password", http.StatusInternalServerError)
+			return
+		}
+
+		fmt.Fprintln(w, "Password has been successfully reset.")
+	}
+}
+
+//Assessment
 
 // Assessment Service not supposed to be in UserService, only here for testing - DONT TOUCH
 func assessmentHandler(w http.ResponseWriter, r *http.Request) {

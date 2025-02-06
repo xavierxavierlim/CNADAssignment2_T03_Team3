@@ -6,78 +6,84 @@
     <title>Register</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f8f8; /* Light gray background for better contrast */
             margin: 0;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
+            color: #333; /* Dark text for high contrast */
         }
 
         .container {
-            background-color: white;
-            padding: 30px;
+            background-color: #ffffff; /* White background for the form */
+            padding: 40px;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
             text-align: center;
-            width: 350px;
         }
 
         h1 {
-            color: #333;
-            margin-bottom: 25px;
-            font-size: 24px;
+            color: #000000; /* Black color for the heading */
+            font-size: 40px; /* Larger font size for readability */
+            margin-bottom: 30px;
             font-weight: bold;
         }
 
         .error {
             color: red;
-            font-size: 14px;
-            margin-bottom: 15px;
+            font-size: 18px; /* Larger font size for error messages */
+            margin-bottom: 25px;
         }
 
         form {
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 20px;
         }
 
         input {
-            padding: 12px;
-            font-size: 16px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
+            padding: 18px;
+            font-size: 20px; /* Increased font size for easier reading */
+            border: 2px solid #ddd;
+            border-radius: 8px;
             width: 100%;
             box-sizing: border-box;
+            background-color: #f2f2f2; /* Light gray for inputs */
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
         input:focus {
-            border-color: #0056b3;
+            border-color: #0056b3; /* Blue border for focus */
+            background-color: #ffffff; /* White background when focused */
+            box-shadow: 0 0 8px rgba(0, 86, 179, 0.6); /* Clear blue outline */
             outline: none;
-            background-color: #f9f9f9;
         }
 
         button {
-            background-color: #0056b3;
+            background-color: #0056b3; /* Strong blue for the button */
             color: white;
             border: none;
-            padding: 12px;
-            font-size: 16px;
-            border-radius: 6px;
+            padding: 18px;
+            font-size: 20px; /* Larger button text */
+            border-radius: 8px;
             cursor: pointer;
             transition: background-color 0.3s ease;
+            font-weight: bold;
         }
 
         button:hover {
-            background-color: #004494;
+            background-color: #003e7d; /* Darker blue for hover effect */
         }
 
         .links {
-            margin-top: 20px;
+            margin-top: 30px;
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 20px;
             align-items: center;
         }
 
@@ -85,9 +91,9 @@
             background-color: #0056b3;
             color: white;
             border: none;
-            padding: 10px 20px;
-            font-size: 14px;
-            border-radius: 6px;
+            padding: 15px 25px;
+            font-size: 18px;
+            border-radius: 8px;
             text-decoration: none;
             text-align: center;
             cursor: pointer;
@@ -95,19 +101,24 @@
         }
 
         .secondary-button:hover {
-            background-color: #004494;
+            background-color: #003e7d; /* Darker blue on hover */
         }
 
         .sign-in-link {
             text-decoration: underline;
             color: #0056b3;
-            font-size: 14px;
+            font-size: 18px; /* Increased font size for the link */
             cursor: pointer;
             transition: color 0.3s ease;
         }
 
         .sign-in-link:hover {
-            color: #004494;
+            color: #003e7d; /* Darker blue for hover effect */
+        }
+
+        /* Accessibility: Add a gold outline for focus */
+        input:focus, button:focus {
+            outline: 3px solid #ffbf00; /* High contrast outline for focus */
         }
     </style>
 </head>
