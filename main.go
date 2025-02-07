@@ -9,8 +9,11 @@ import (
 	"os"
 
 	_ "github.com/go-sql-driver/mysql" // MySQL driver for database interaction
-	"github.com/joho/godotenv"         // Package to load environment variables from a .env file
+	"github.com/gorilla/sessions"
+	"github.com/joho/godotenv" // Package to load environment variables from a .env file
 )
+
+var store = sessions.NewCookieStore([]byte("your-secret-key"))
 
 func main() {
 	// Load environment variables from a .env file for configuration management
@@ -43,7 +46,7 @@ func main() {
 		port    string
 		handler http.Handler
 	}{
-		{"Main Gateway", ":5001", setupMainGatewayHandlers(db)},
+		{"Main Gateway", ":8080", setupMainGatewayHandlers(db)},
 	}
 
 	// Start all services
@@ -64,10 +67,10 @@ func main() {
 func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		controller.LoginHandler(w, r, db)
+		controller.IndexHandler(w, r)
 	})
-	mux.HandleFunc("/landing", func(w http.ResponseWriter, r *http.Request) {
-		controller.LandingHandler(w, r, db)
+	mux.HandleFunc("/home", func(w http.ResponseWriter, r *http.Request) {
+		controller.HomeHandler(w, r, store)
 	})
 	mux.HandleFunc("/register", func(w http.ResponseWriter, r *http.Request) {
 		controller.RegisterHandler(w, r, db)
@@ -75,14 +78,26 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/verify", func(w http.ResponseWriter, r *http.Request) {
 		controller.VerifyHandler(w, r, db)
 	})
-	mux.HandleFunc("/details", func(w http.ResponseWriter, r *http.Request) {
-		controller.DetailsHandler(w, r, db)
+	mux.HandleFunc("/resend-verification", func(w http.ResponseWriter, r *http.Request) {
+		controller.ResendVerificationHandler(w, r, db)
 	})
-	mux.HandleFunc("/update", func(w http.ResponseWriter, r *http.Request) {
-		controller.UpdateDetailsHandler(w, r, db)
+	mux.HandleFunc("/forgotPassword", func(w http.ResponseWriter, r *http.Request) {
+		controller.ForgotPasswordHandler(w, r, db)
 	})
+	mux.HandleFunc("/resetPassword", func(w http.ResponseWriter, r *http.Request) {
+		controller.ResetPasswordHandler(w, r, db)
+	})
+	//mux.HandleFunc("/details", func(w http.ResponseWriter, r *http.Request) {
+	//	controller.DetailsHandler(w, r, db)
+	//})
+	mux.HandleFunc("/profile", func(w http.ResponseWriter, r *http.Request) {
+		controller.ProfileHandler(w, r, db, store)
+	})
+	//mux.HandleFunc("/update", func(w http.ResponseWriter, r *http.Request) {
+	//	controller.UpdateDetailsHandler(w, r, db)
+	//})
 	mux.HandleFunc("/logout", func(w http.ResponseWriter, r *http.Request) {
-		controller.LogoutHandler(w, r)
+		controller.LogoutHandler(w, r, store)
 	})
 	return mux
 }

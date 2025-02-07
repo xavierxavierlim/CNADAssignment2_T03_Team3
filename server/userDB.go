@@ -4,22 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"log"
-
-	"golang.org/x/crypto/bcrypt"
 )
-
-// User struct represents a user in the system with their details
-type User struct {
-	ID                int
-	Username          string
-	DateOfBirth       string
-	Email             string
-	ContactNo         string
-	PasswordHash      string
-	VerificationToken string
-	IsVerified        bool
-}
 
 // InitDB initializes a database connection using provided credentials and database name.
 func InitDB(user, password, host, dbName string) (*sql.DB, error) {
@@ -32,160 +17,210 @@ func InitDB(user, password, host, dbName string) (*sql.DB, error) {
 	return db, nil
 }
 
-// GetUserByID retrieves a user's details from the database using their unique ID.
-func GetUserByID(db *sql.DB, userID int) (User, error) {
-	var user User
-	err := db.QueryRow(`
-        SELECT id, username, DateOfBirth, email, ContactNo, is_verified 
-        FROM User WHERE id = ?`, userID).
-		Scan(&user.ID, &user.Username, &user.DateOfBirth, &user.Email, &user.ContactNo, &user.IsVerified)
+// GetUserIDByToken retrieves a user ID based on the verification token.
+func GetUserIDByToken(db *sql.DB, token string) (int, error) {
+	var userID int
+	err := db.QueryRow("SELECT id FROM User WHERE verification_token = ?", token).Scan(&userID)
 	if err != nil {
-		if err == sql.ErrNoRows {
-			return user, errors.New("user not found")
-		}
-		return user, err
+		return 0, err
 	}
-	return user, nil
+	return userID, nil
 }
 
-// GetUserByEmailOrPhone retrieves a user by their email or phone number
-func GetUserByEmailOrPhone(db *sql.DB, email, phone string) (User, string, error) {
-	var user User
-	var passwordHash string
-
-	// SQL query to fetch user by email or phone
-	query := `
-        SELECT id, username, DateOfBirth, email, ContactNo, password_hash, is_verified 
-        FROM User WHERE email = ? OR ContactNo = ?`
-	err := db.QueryRow(query, email, phone).
-		Scan(&user.ID, &user.Username, &user.DateOfBirth, &user.Email, &user.ContactNo, &passwordHash, &user.IsVerified)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return user, "", errors.New("user not found")
-		}
-		return user, "", err
-	}
-	return user, passwordHash, nil
-}
-
-// CreateUser inserts a new user record into the database, including their hashed password and verification token.
-func CreateUser(db *sql.DB, newUser User) error {
-	// Debug: Log the input user details (excluding password for security)
-	log.Printf("Creating user: Username=%s, Email=%s, ContactNo=%s, DOB=%s, Verified=%t",
-		newUser.Username, newUser.Email, newUser.ContactNo, newUser.DateOfBirth, newUser.IsVerified)
-
-	// Hash the password
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(newUser.PasswordHash), bcrypt.DefaultCost)
-	if err != nil {
-		log.Printf("Error hashing password: %v", err)
-		return err
-	}
-
-	// Insert the user record into the database
-	result, err := db.Exec(`
-        INSERT INTO User (username, DateOfBirth, email, ContactNo, password_hash, verification_token, is_verified) 
-        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-		newUser.Username, newUser.DateOfBirth, newUser.Email, newUser.ContactNo,
-		string(hashedPassword), newUser.VerificationToken, newUser.IsVerified,
-	)
-	if err != nil {
-		log.Printf("Error inserting user into database: %v", err)
-		return err
-	}
-
-	// Log the result of the insertion for debugging
-	rowsAffected, err := result.RowsAffected()
-	if err != nil {
-		log.Printf("Error fetching rows affected: %v", err)
-		return err
-	}
-	log.Printf("User created successfully: Email=%s, RowsAffected=%d", newUser.Email, rowsAffected)
-
-	return nil
-}
-
-// UpdateUserProfile updates the user's profile and optionally their password in the database.
-func UpdateUserProfile(db *sql.DB, userID int, updatedUser User, password string) error {
-	if password != "" {
-		// Hash the new password if provided
-		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-		if err != nil {
-			return err
-		}
-		_, err = db.Exec(`
-            UPDATE User SET username = ?, email = ?, ContactNo = ?, password_hash = ? 
-            WHERE id = ?`,
-			updatedUser.Username, updatedUser.Email, updatedUser.ContactNo, string(hashedPassword), userID,
-		)
-		return err
-	}
-
-	// Update user profile without password
-	_, err := db.Exec(`
-        UPDATE User SET username = ?, email = ?, ContactNo = ? 
-        WHERE id = ?`,
-		updatedUser.Username, updatedUser.Email, updatedUser.ContactNo, userID,
-	)
+// MarkUserAsVerified updates the database to mark a user as verified.
+func MarkUserAsVerified(db *sql.DB, userID int) error {
+	_, err := db.Exec("UPDATE User SET is_verified = TRUE WHERE id = ?", userID)
 	return err
 }
 
-// GetAllUsers retrieves all users (optional for admin or debugging purposes)
-func GetAllUsers(db *sql.DB) ([]User, error) {
-	var users []User
+// GetUserByEmail retrieves the user's ID and verification status based on the email.
+func GetUserByEmail(db *sql.DB, email string) (int, bool, error) {
+	var userID int
+	var isVerified bool
+	err := db.QueryRow("SELECT id, is_verified FROM User WHERE email = ?", email).Scan(&userID, &isVerified)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return 0, false, errors.New("user not found")
+		}
+		return 0, false, err
+	}
+	return userID, isVerified, nil
+}
 
-	// SQL query to fetch all users
-	rows, err := db.Query(`
-        SELECT id, username, DateOfBirth, email, ContactNo, is_verified 
-        FROM User`)
+// UpdateVerificationToken updates the verification token for a user.
+func UpdateVerificationToken(db *sql.DB, userID int, newToken string) error {
+	_, err := db.Exec("UPDATE User SET verification_token = ? WHERE id = ?", newToken, userID)
+	return err
+}
+
+// CheckIfUserExists checks if a user with the given email exists and returns their ID and verification status
+func CheckIfUserExists(db *sql.DB, email string) (int, bool, error) {
+	var existingID int
+	var isVerified bool
+	err := db.QueryRow("SELECT id, is_verified FROM User WHERE email = ?", email).Scan(&existingID, &isVerified)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return 0, false, nil // User does not exist
+		}
+		return 0, false, err // Database error
+	}
+	return existingID, isVerified, nil
+}
+
+// RegisterUser inserts a new user into the database
+func RegisterUser(db *sql.DB, username, dob, email, contact, hashedPassword, token string) error {
+	_, err := db.Exec("INSERT INTO User (username, DateOfBirth, email, ContactNo, password_hash, verification_token) VALUES (?, ?, ?, ?, ?, ?)",
+		username, dob, email, contact, hashedPassword, token)
+	return err
+}
+
+// CheckIfUsernameExists checks if a username is already taken
+func CheckIfUsernameExists(db *sql.DB, username string) (bool, error) {
+	var existingUsername string
+	err := db.QueryRow("SELECT username FROM User WHERE username = ?", username).Scan(&existingUsername)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return false, nil // Username does not exist
+		}
+		return false, err // Database error
+	}
+	return true, nil
+}
+
+// CheckIfEmailExists checks if an email is already registered
+func CheckIfEmailExists(db *sql.DB, email string) (bool, error) {
+	var existingEmail string
+	err := db.QueryRow("SELECT email FROM User WHERE email = ?", email).Scan(&existingEmail)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return false, nil // Email does not exist
+		}
+		return false, err // Database error
+	}
+	return true, nil
+}
+
+// CheckIfContactExists checks if a contact number is already registered
+func CheckIfContactExists(db *sql.DB, contact string) (bool, error) {
+	var existingContact string
+	err := db.QueryRow("SELECT ContactNo FROM User WHERE ContactNo = ?", contact).Scan(&existingContact)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return false, nil // Contact does not exist
+		}
+		return false, err // Database error
+	}
+	return true, nil
+}
+
+// GetUserByEmail retrieves user details by email
+func LoginUserByEmail(db *sql.DB, email string) (int, string, string, bool, error) {
+	var userID int
+	var username, storedPasswordHash string
+	var isVerified bool
+
+	err := db.QueryRow("SELECT id, username, password_hash, is_verified FROM User WHERE email = ?", email).
+		Scan(&userID, &username, &storedPasswordHash, &isVerified)
+
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return 0, "", "", false, nil // No user found
+		}
+		return 0, "", "", false, err // Database error
+	}
+	return userID, username, storedPasswordHash, isVerified, nil
+}
+
+// User represents a user model.
+type User struct {
+	Username    string
+	Email       string
+	DateOfBirth string
+	ContactNo   string
+}
+
+// GetUserByUsername fetches user details by username.
+func GetUserByUsername(db *sql.DB, username string) (*User, error) {
+	var user User
+	err := db.QueryRow(
+		"SELECT username, email, DateOfBirth, ContactNo FROM User WHERE username = ?",
+		username,
+	).Scan(&user.Username, &user.Email, &user.DateOfBirth, &user.ContactNo)
+
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var user User
-		err := rows.Scan(&user.ID, &user.Username, &user.DateOfBirth, &user.Email, &user.ContactNo, &user.IsVerified)
-		if err != nil {
-			return nil, err
-		}
-		users = append(users, user)
-	}
-	return users, nil
+	return &user, nil
 }
 
-// DeleteUser deletes a user record from the database based on their ID.
-func DeleteUser(db *sql.DB, userID string) error {
-	_, err := db.Exec("DELETE FROM users WHERE id = ?", userID)
+// IsUsernameTaken checks if a username already exists in the database.
+func IsUsernameTaken(db *sql.DB, newUsername string) (bool, error) {
+	var existingId int
+	err := db.QueryRow("SELECT id FROM User WHERE username = ?", newUsername).Scan(&existingId)
+
+	if err == sql.ErrNoRows {
+		return false, nil // Username is not taken
+	} else if err != nil {
+		return false, err // Database error
+	}
+	return true, nil // Username is taken
+}
+
+// UpdateUser updates the user's profile information.
+func UpdateUser(db *sql.DB, oldUsername, newUsername, newEmail, newPasswordHash string) error {
+	query := "UPDATE User SET username = ?, email = ?"
+	args := []interface{}{newUsername, newEmail}
+
+	// If a new password is provided, include it in the query
+	if newPasswordHash != "" {
+		query += ", password_hash = ?"
+		args = append(args, newPasswordHash)
+	}
+
+	// Add condition to update the current user
+	query += " WHERE username = ?"
+	args = append(args, oldUsername)
+
+	_, err := db.Exec(query, args...)
 	return err
 }
 
-// VerifyUserByToken verifies a user's email using the provided token and updates their registration status.
-func VerifyUserByToken(db *sql.DB, token string) error {
-	log.Printf("Verifying user with token: %s", token)
-
-	// Update the user's registration status based on the token
-	result, err := db.Exec(`
-        UPDATE users 
-        SET is_verified = 'Verified', verification_token = NULL 
-        WHERE verification_token = ?`, token)
-	if err != nil {
-		log.Printf("Database error while verifying token: %v", err)
-		return err
-	}
-
-	// Check how many rows were updated
-	rowsAffected, err := result.RowsAffected()
-	if err != nil {
-		log.Printf("Error retrieving rows affected: %v", err)
-		return err
-	}
-
-	log.Printf("Rows affected during verification: %d", rowsAffected)
-	if rowsAffected == 0 {
-		log.Println("No rows were updated. Token may be invalid or already used.")
-		return sql.ErrNoRows
-	}
-
-	log.Println("User verification successful")
-	return nil
+// UpdateResetToken updates a user's reset token in the database.
+func UpdateResetToken(db *sql.DB, userID int, token string) error {
+	_, err := db.Exec("UPDATE User SET reset_token = ? WHERE id = ?", token, userID)
+	return err
 }
+
+// GetUserIDByResetToken retrieves a user ID using a reset token.
+func GetUserIDByResetToken(db *sql.DB, token string) (int, error) {
+	var userID int
+	err := db.QueryRow("SELECT id FROM User WHERE reset_token = ?", token).Scan(&userID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return 0, nil // No matching token found
+		}
+		return 0, err
+	}
+	return userID, nil
+}
+
+// ResetPassword updates a user's password and clears the reset token.
+func ResetPassword(db *sql.DB, userID int, hashedPassword string) error {
+	_, err := db.Exec("UPDATE User SET password_hash = ?, reset_token = NULL WHERE id = ?", hashedPassword, userID)
+	return err
+}
+
+// GetUserIDByEmail retrieves a user ID by email.
+func GetUserIDByEmail(db *sql.DB, email string) (int, error) {
+	var userID int
+	err := db.QueryRow("SELECT id FROM User WHERE email = ?", email).Scan(&userID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return 0, nil // No user found
+		}
+		return 0, err
+	}
+	return userID, nil
+}
+
+//end of jesiah

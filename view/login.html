@@ -5,155 +5,149 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
     <style>
-        /* General Reset */
         body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f8f8; /* Light gray background */
             margin: 0;
-            padding: 0;
-            font-family: "Roboto", Arial, sans-serif;
-            background: linear-gradient(135deg, #6a11cb, #2575fc);
-            color: #ffffff;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
+            height: 100vh;
+            color: #333;
         }
 
-        .login-container {
-            background-color: #ffffff;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        .container {
+            background-color: #ffffff; /* White background for the form */
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
             width: 100%;
-            max-width: 400px;
+            max-width: 450px;
             text-align: center;
         }
 
         h1 {
-            margin-bottom: 10px;
-            color: #4e54c8;
-            font-size: 1.8rem;
-        }
-
-        .system-title {
-            font-size: 1.2rem;
-            color: #6a11cb;
+            color: #000000; /* Black color for high contrast */
+            font-size: 40px;
             margin-bottom: 25px;
             font-weight: bold;
         }
 
+        .success {
+            color: green;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
         .error {
             color: red;
-            margin-bottom: 15px;
-            font-size: 14px;
+            font-size: 18px;
+            margin-bottom: 20px;
         }
 
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 14px;
-            color: #333;
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
 
-        input, select, button {
-            width: 100%;
-            max-width: 350px;
-            padding: 12px;
-            margin: 0 auto 15px;
-            display: block;
-            border: 1px solid #ddd;
+        input, button {
+            padding: 18px;
+            font-size: 20px; /* Larger text size */
+            border: 2px solid #ddd;
             border-radius: 8px;
-            font-size: 14px;
+            width: 100%;
             box-sizing: border-box;
-            transition: all 0.3s ease;
+            background-color: #f2f2f2; /* Light gray for inputs */
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
-        input:focus, select:focus {
-            border-color: #6a11cb;
-            box-shadow: 0 0 5px rgba(106, 17, 203, 0.4);
+        input:focus, button:focus {
+            border-color: #0056b3; /* Blue border for focus */
+            box-shadow: 0 0 8px rgba(0, 86, 179, 0.6); /* Clear blue outline */
+            outline: none;
         }
 
         button {
-            background-color: #2575fc;
+            background-color: #0056b3; /* Strong blue for buttons */
             color: white;
             border: none;
             cursor: pointer;
             font-weight: bold;
-            transition: all 0.3s ease;
-            border-radius: 8px;
+            transition: background-color 0.3s ease;
         }
 
         button:hover {
-            background-color: #4e54c8;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+            background-color: #003e7d; /* Darker blue for hover */
         }
 
-        .register-link {
+        .links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 20px;
+        }
+
+        .links a {
+            text-decoration: none;
+            font-size: 20px; /* Larger font size for links */
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #0056b3; /* Blue background */
+            color: white;
+            width: 48%;
             text-align: center;
-            margin-top: 10px;
+            transition: background-color 0.3s ease;
         }
 
-        .register-link a {
-            color: #2575fc;
+        .links a:hover {
+            background-color: #003e7d; /* Darker blue on hover */
+        }
+
+        /* Forgot Password button styling */
+        .forgot-password {
+            display: block;
+            margin-top: 15px;
+            font-size: 18px;
+            color: #0056b3; /* Blue color */
             text-decoration: none;
             font-weight: bold;
+            text-align: center;
         }
 
-        .register-link a:hover {
+        .forgot-password:hover {
             text-decoration: underline;
-            color: #4e54c8;
+            color: #003e7d; /* Darker blue on hover */
         }
 
-        @media screen and (max-width: 768px) {
-            .login-container {
-                padding: 20px;
-            }
-
-            h1 {
-                font-size: 1.5rem;
-            }
-
-            button {
-                font-size: 14px;
-            }
+        /* Accessibility: Add a gold outline for focus */
+        input:focus, button:focus {
+            outline: 3px solid #ffbf00; /* High contrast outline for focus */
         }
+
     </style>
-    <script>
-        function toggleLoginMethod() {
-            const method = document.getElementById("loginMethod").value;
-            document.getElementById("emailLogin").style.display = method === "email" ? "block" : "none";
-            document.getElementById("phoneLogin").style.display = method === "phone" ? "block" : "none";
-        }
-    </script>
 </head>
 <body>
-    <div class="login-container">
-        <div class="system-title"></div>
-        <h1>User Login</h1>
-        {{if .Error}}
-            <p class="error">{{.Error}}</p>
+    <div class="container">
+        <h1>Login</h1>
+        <!-- Success message after updating user -->
+        {{if .Message}}
+        <div class="success">{{.Message}}</div>
         {{end}}
-        <form method="POST" action="/login">
-            <label for="loginMethod">Login Method:</label>
-            <select id="loginMethod" name="loginMethod" onchange="toggleLoginMethod()">
-                <option value="email">Email</option>
-                <option value="phone">Phone</option>
-            </select>
-            <div id="emailLogin">
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" placeholder="Enter your email">
-            </div>
-            <div id="phoneLogin" style="display: none;">
-                <label for="phone">Phone:</label>
-                <input type="text" id="phone" name="phone" placeholder="Enter your phone number">
-            </div>
-            <label for="password">Password:</label>
-            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+        {{if .ErrorMessage}}
+        <div class="error">{{.ErrorMessage}}</div>
+        {{end}}
+        <form action="/login" method="post">
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
             <button type="submit">Login</button>
         </form>
-        <div class="register-link">
-            <p>Don't have an account? <a href="/register">Register here</a></p>
+        <div class="links">
+            <a href="/index" class="secondary-button">Back</a>
+            <a href="/register" class="secondary-button">Create an Account</a>
         </div>
+        <a href="/forgotPassword" class="forgot-password">Forgot your password?</a>
     </div>
 </body>
 </html>

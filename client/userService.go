@@ -2,100 +2,67 @@ package controller
 
 import (
 	model "CNADAssignment2_T03_Team3/server"
+	"crypto/rand"
+	"crypto/sha256"
 	"database/sql"
 	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"log"
-	"math/rand"
 	"net/http"
 	"net/smtp"
-	"strconv"
-	"strings"
+	"net/url"
+	"regexp"
 
-	"golang.org/x/crypto/bcrypt"
+	"github.com/gorilla/sessions"
 )
 
-// encodeCookie safely encodes a string to base64 format for secure usage in cookies.
-func encodeCookie(value string) string {
-	return base64.URLEncoding.EncodeToString([]byte(value))
-}
-
-// decodeCookie decodes a base64-encoded cookie value.
-func decodeCookie(value string) (string, error) {
-	decoded, err := base64.URLEncoding.DecodeString(value)
-	return string(decoded), err
-}
-
-// RegisterHandler handles user registration by validating form inputs, saving the user, and sending a verification email.
-func RegisterHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	// Parse the registration form template
-	tmpl, err := template.ParseFiles("view/register.html")
-	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-
+func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
+		tmpl, err := template.ParseFiles("view/index.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
 		tmpl.Execute(w, nil)
 		return
 	}
-
-	// Handle POST registration
-	var newUser model.User
-	newUser.Username = r.FormValue("username")
-	newUser.Email = strings.TrimSpace(r.FormValue("email"))
-	newUser.ContactNo = r.FormValue("contact")
-	newUser.PasswordHash = r.FormValue("password")
-	newUser.DateOfBirth = r.FormValue("dob") // Ensure correct date format
-	newUser.IsVerified = false               // Default to false
-	newUser.VerificationToken = generateVerificationToken()
-
-	// Validate form inputs
-	if newUser.Username == "" || newUser.Email == "" || newUser.ContactNo == "" || newUser.PasswordHash == "" || newUser.DateOfBirth == "" {
-		tmpl.Execute(w, map[string]interface{}{"Error": "All fields are required"})
-		return
-	}
-
-	// Save the new user to the database
-	err = model.CreateUser(db, newUser)
-	if err != nil {
-		tmpl.Execute(w, map[string]interface{}{"Error": "Failed to register user"})
-		return
-	}
-
-	// Send verification email
-	sendVerificationEmail(newUser.Email, newUser.VerificationToken)
-
-	// Render success message
-	tmpl.Execute(w, map[string]interface{}{
-		"Success": "Registration successful! Please check your email to verify your account.",
-	})
 }
 
-// generateVerificationToken creates a random 32-character token for email verification.
+// Hash password
+func hashPassword(password string) string {
+	hash := sha256.New()
+	hash.Write([]byte(password))
+	return hex.EncodeToString(hash.Sum(nil))
+}
+
+// Generate verification token with expiry
 func generateVerificationToken() string {
-	const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 	token := make([]byte, 32)
-	for i := range token {
-		token[i] = charset[rand.Intn(len(charset))]
+	_, err := rand.Reader.Read(token)
+	if err != nil {
+		log.Fatalf("Error generating token: %v", err)
 	}
-	return string(token)
+	return base64.URLEncoding.EncodeToString(token)
 }
 
-// sendVerificationEmail sends a verification email with a unique token
+// Send the verification email
 func sendVerificationEmail(email, token string) {
 	log.Printf("Simulating email sending to %s with token: %s\n", email, token)
 	// Generate the verification link
-	link := fmt.Sprintf("http://localhost:5001/verify?token=%s", token)
+	link := fmt.Sprintf("http://localhost:8080/verify?token=%s", token)
 
 	// Construct the message
 	message := fmt.Sprintf("Subject: Email Verification\n\nClick on the following link to verify your email: %s", link)
 
-	senderEmail := "npcarrental@outlook.com"
-	senderPassword := "lerasdnxqcfbkxhi"
-	smtpServer := "smtp.office365.com"
-	smtpPort := "587"
+	// Set up the email sender and SMTP server
+	senderEmail := "frostreact@gmail.com" // sender email
+	senderPassword := "opwaivxpbyzdzdgo"  //password retrieved from app password
+	smtpServer := "smtp.gmail.com"
+	smtpPort := "587" // Gmail's SMTP port
 
 	// Authentication for the SMTP server
 	auth := smtp.PlainAuth("", senderEmail, senderPassword, smtpServer)
@@ -116,266 +83,565 @@ func sendVerificationEmail(email, token string) {
 	}
 }
 
-// VerifyHandler validates the token from the verification email and updates the user's status to "Verified".
+// Send password reset email
+func sendResetPasswordEmail(email, token string) {
+	log.Printf("Sending password reset email to %s with token: %s\n", email, token)
+	link := fmt.Sprintf("http://localhost:8080/resetPassword?token=%s", token)
+	message := fmt.Sprintf("Subject: Password Reset\n\nClick on the following link to reset your password: %s", link)
+
+	senderEmail := "frostreact@gmail.com"
+	senderPassword := "opwaivxpbyzdzdgo" // Password retrieved from app password
+	smtpServer := "smtp.gmail.com"
+	smtpPort := "587"
+
+	auth := smtp.PlainAuth("", senderEmail, senderPassword, smtpServer)
+
+	err := smtp.SendMail(
+		smtpServer+":"+smtpPort,
+		auth,
+		senderEmail,
+		[]string{email},
+		[]byte(message),
+	)
+
+	if err != nil {
+		log.Printf("Error sending email: %v\n", err)
+	} else {
+		log.Printf("Sent reset password email to %s\n", email)
+	}
+}
+
+// Verify Handler
 func VerifyHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-
-	// Get the verification token from the URL query parameters
 	token := r.URL.Query().Get("token")
-	if token == "" {
-		log.Println("No token provided in the request")
-		http.Error(w, "Invalid verification link.", http.StatusBadRequest)
-		return
-	}
+	log.Printf("Token from URL: %s", token)
 
-	log.Printf("Received token for verification: %s", token)
-
-	// Verify the token in the database
-	err := model.VerifyUserByToken(db, token)
+	// Get user ID by token
+	userID, err := model.GetUserIDByToken(db, token)
 	if err != nil {
-		if err == sql.ErrNoRows {
-			// Token is invalid or expired
-			log.Println("Invalid or expired token:", token)
-			http.Error(w, "Invalid or expired verification link.", http.StatusBadRequest)
-		} else {
-			// Internal database error
-			log.Printf("Error verifying token in database: %v", err)
-			http.Error(w, "Failed to verify account.", http.StatusInternalServerError)
-		}
+		http.Error(w, "Invalid token", http.StatusBadRequest)
 		return
 	}
 
-	log.Printf("Token %s successfully verified.", token)
-	// Redirect the user to the login page upon successful verification
-	http.Redirect(w, r, "/login", http.StatusSeeOther)
+	// Mark user as verified
+	err = model.MarkUserAsVerified(db, userID)
+	if err != nil {
+		http.Error(w, "Error verifying user", http.StatusInternalServerError)
+		return
+	}
+
+	// Render the verification success page
+	tmpl, err := template.ParseFiles("view/verify.html")
+	if err != nil {
+		log.Printf("Template parsing error: %v\n", err)
+		http.Error(w, "Internal server error.", http.StatusInternalServerError)
+		return
+	}
+
+	tmpl.Execute(w, struct {
+		Message string
+	}{Message: "Your email has been successfully verified! You can now log in."})
 }
 
-// LoginHandler handles user login by validating credentials and starting a session.
-func LoginHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	tmpl, err := template.ParseFiles("view/login.html")
-	if err != nil {
-		http.Error(w, "Internal server error login handler", http.StatusInternalServerError)
-		return
-	}
+// resend verification token
+func ResendVerificationHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	email := r.FormValue("email")
 
-	if r.Method == http.MethodGet {
-		tmpl.Execute(w, nil)
-		return
-	}
-
-	// Handle POST login
-	var loginUser model.User
-	loginUser.Email = strings.TrimSpace(r.FormValue("email"))
-	loginUser.PasswordHash = r.FormValue("password")
-
-	user, passwordHash, err := model.GetUserByEmailOrPhone(db, loginUser.Email, "")
-	if err != nil {
-		tmpl.Execute(w, map[string]interface{}{"Error": "Invalid credentials"})
-		return
-	}
-
-	// Check if the registration status is 'Verified'
-	if !user.IsVerified {
-		tmpl.Execute(w, map[string]interface{}{
-			"Error": "Your account has not been verified. Please check your email to verify your account.",
-		})
-		return
-	}
-
-	// Compare the password hash
-	if bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(loginUser.PasswordHash)) != nil {
-		tmpl.Execute(w, map[string]interface{}{"Error": "Invalid credentials"})
-		return
-	}
-
-	// Set session cookie
-	cookie := &http.Cookie{
-		Name:     "user_id",
-		Value:    encodeCookie(strconv.Itoa(user.ID)),
-		Path:     "/",
-		HttpOnly: true,
-	}
-	http.SetCookie(w, cookie)
-
-	http.Redirect(w, r, "/landing", http.StatusSeeOther)
-}
-
-// LandingHandler serves the landing page with user details
-func LandingHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	tmpl, err := template.ParseFiles("view/landing.html")
-	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-
-	// Retrieve user_id cookie
-	cookie, err := r.Cookie("user_id")
-	if err != nil || cookie.Value == "" {
-		log.Println("Session error: user_id cookie not found")
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return
-	}
-
-	// Decode and validate user ID from cookie
-	userIDStr, err := decodeCookie(cookie.Value) // Step 1: Decode cookie (returns string)
-	if err != nil {
-		log.Println("Invalid user_id cookie:", err)
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return
-	}
-
-	// Step 2: Convert userID from string to int
-	userID, err := strconv.Atoi(userIDStr)
-	if err != nil {
-		log.Println("Failed to convert user_id to int:", err)
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return
-	}
-
-	// Fetch user details using correct `userID`
-	user, err := model.GetUserByID(db, userID) //
-	if err != nil {
-		log.Println("Error fetching user details:", err)
-		http.Error(w, "Failed to retrieve user details", http.StatusInternalServerError)
-		return
-	}
-
-	// Render the landing page template with user data
-	err = tmpl.Execute(w, map[string]interface{}{
-		"User": user,
-	})
-	if err != nil {
-		log.Println("Error rendering landing page template:", err)
-		http.Error(w, "Failed to render landing page", http.StatusInternalServerError)
-		return
-	}
-}
-
-// DetailsHandler serves the user profile page
-func DetailsHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	tmpl, err := template.ParseFiles("view/details.html")
-	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-
-	// Retrieve and decode user_id from the cookie
-	cookie, err := r.Cookie("user_id")
-	if err != nil {
-		http.Redirect(w, r, "/", http.StatusSeeOther)
-		return
-	}
-
-	// Log the user_id for debugging
-	log.Println("Retrieved user_id from cookie:", cookie.Value)
-
-	// Decode and validate user ID from cookie
-	userIDStr, err := decodeCookie(cookie.Value) // Step 1: Decode cookie (returns string)
-	if err != nil {
-		log.Println("Invalid user_id cookie:", err)
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return
-	}
-
-	// Step 2: Convert userID from string to int
-	userID, err := strconv.Atoi(userIDStr)
-	if err != nil {
-		log.Println("Failed to convert user_id to int:", err)
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return
-	}
-	// Fetch user details
-	user, err := model.GetUserByID(db, userID)
+	// Get user details by email
+	userID, isVerified, err := model.GetUserByEmail(db, email)
 	if err != nil {
 		http.Error(w, "User not found", http.StatusNotFound)
 		return
 	}
-	log.Printf("Retrieved User Data: %+v\n", user) // Debug log
-
-	// Pass user data to the template
-	data := map[string]interface{}{
-		"User": user,
+	if isVerified {
+		http.Error(w, "User already verified", http.StatusBadRequest)
+		return
 	}
 
-	tmpl.Execute(w, data)
+	// Generate new token
+	newToken := generateVerificationToken()
+
+	// Update the verification token
+	err = model.UpdateVerificationToken(db, userID, newToken)
+	if err != nil {
+		http.Error(w, "Failed to update token", http.StatusInternalServerError)
+		return
+	}
+
+	sendVerificationEmail(email, newToken)
+	fmt.Fprintln(w, "New verification email sent.")
 }
 
-// UpdateDetailsHandler handles updating the user profile
-func UpdateDetailsHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	tmpl, err := template.ParseFiles("view/update_details.html")
-	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+// validate email address when user registers
+func isValidEmail(email string) bool {
+	re := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
+	return re.MatchString(email)
+}
+
+// validate password when user registers
+func isValidPassword(password string) bool {
+	return len(password) >= 8 // Add more complexity checks if needed
+}
+
+// registerHandler handles both GET and POST requests for user registration
+func RegisterHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	// If the method is GET, serve the registration page
+	if r.Method == http.MethodGet {
+		tmpl, err := template.ParseFiles("view/register.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, struct {
+			ErrorMessage string
+		}{ErrorMessage: ""})
 		return
 	}
 
-	// Retrieve and decode user_id from the cookie
-	cookie, err := r.Cookie("user_id")
-	if err != nil {
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+	// Handle POST request for form submission
+	if r.Method == http.MethodPost {
+		username := r.FormValue("username")
+		email := r.FormValue("email")
+		dob := r.FormValue("dob")
+		contact := r.FormValue("contact")
+		password := r.FormValue("password")
+		log.Printf("Received registration data: username=%s, email=%s, dob=%s, contact=%s", username, email, dob, contact)
+
+		// Check if user exists
+		existingID, isVerified, err := model.CheckIfUserExists(db, email)
+		if err != nil {
+			http.Error(w, "Database error", http.StatusInternalServerError)
+			return
+		}
+
+		if existingID != 0 { // User exists
+			if isVerified {
+				renderError(w, "Email is already registered and verified.")
+				return
+			}
+
+			// Resend verification email
+			newToken := generateVerificationToken()
+			err := model.UpdateVerificationToken(db, existingID, newToken)
+			if err != nil {
+				http.Error(w, "Failed to update token", http.StatusInternalServerError)
+				return
+			}
+			sendVerificationEmail(email, newToken)
+			fmt.Fprintln(w, "Verification email resent.")
+			return
+		}
+
+		// Check if username is taken
+		usernameExists, err := model.CheckIfUsernameExists(db, username)
+		if err != nil {
+			http.Error(w, "Database error", http.StatusInternalServerError)
+			return
+		}
+		if usernameExists {
+			renderError(w, "Username is already taken.")
+			return
+		}
+
+		// Check if email is already registered
+		emailExists, err := model.CheckIfEmailExists(db, email)
+		if err != nil {
+			http.Error(w, "Database error", http.StatusInternalServerError)
+			return
+		}
+		if emailExists {
+			renderError(w, "Email is already in use.")
+			return
+		}
+
+		// Validate email format
+		if !isValidEmail(email) {
+			renderError(w, "Invalid email format.")
+			return
+		}
+
+		// Check if contact number is already registered
+		contactExists, err := model.CheckIfContactExists(db, contact)
+		if err != nil {
+			http.Error(w, "Database error", http.StatusInternalServerError)
+			return
+		}
+		if contactExists {
+			renderError(w, "Contact number is already registered.")
+			return
+		}
+
+		// Validate password length
+		if !isValidPassword(password) {
+			renderError(w, "Password must be at least 8 characters long.")
+			return
+		}
+
+		// Register the new user
+		hashedPassword := hashPassword(password)
+		token := generateVerificationToken()
+		err = model.RegisterUser(db, username, dob, email, contact, hashedPassword, token)
+		if err != nil {
+			http.Error(w, "Failed to register user", http.StatusInternalServerError)
+			return
+		}
+
+		sendVerificationEmail(email, token)
+		fmt.Fprintln(w, "Registration successful! Please check your email to verify your account.")
+	}
+}
+
+// loginHandler handles both GET and POST requests for the login form
+// LoginHandler handles user login
+func LoginHandler(w http.ResponseWriter, r *http.Request, db *sql.DB, store *sessions.CookieStore) {
+	if r.Method == http.MethodGet {
+		message := r.URL.Query().Get("message")
+		tmpl, err := template.ParseFiles("view/login.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, struct {
+			ErrorMessage string
+			Message      string
+		}{ErrorMessage: "", Message: message})
 		return
 	}
 
-	// Decode and validate user ID from cookie
-	userIDStr, err := decodeCookie(cookie.Value) // Step 1: Decode cookie (returns string)
-	if err != nil {
-		log.Println("Invalid user_id cookie:", err)
+	if r.Method == http.MethodPost {
+		email := r.FormValue("email")
+		password := r.FormValue("password")
+
+		// Retrieve user details from the database
+		userID, username, storedPasswordHash, isVerified, err := model.LoginUserByEmail(db, email)
+		if err != nil {
+			log.Printf("Database error: %v\n", err)
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		// Validate login credentials
+		if userID == 0 || hashPassword(password) != storedPasswordHash {
+			tmpl, err := template.ParseFiles("view/login.html")
+			if err != nil {
+				log.Printf("Template parsing error: %v\n", err)
+				http.Error(w, "Internal server error.", http.StatusInternalServerError)
+				return
+			}
+			tmpl.Execute(w, struct {
+				ErrorMessage string
+				Message      string
+			}{ErrorMessage: "Invalid email or password", Message: ""})
+			log.Println("Invalid login attempt")
+			return
+		}
+
+		if !isVerified {
+			tmpl, err := template.ParseFiles("view/login.html")
+			if err != nil {
+				log.Printf("Template parsing error: %v\n", err)
+				http.Error(w, "Internal server error.", http.StatusInternalServerError)
+				return
+			}
+			tmpl.Execute(w, struct {
+				ErrorMessage string
+			}{ErrorMessage: "Please verify your email first."})
+			return
+		}
+
+		// Save user details in the session
+		session, _ := store.Get(r, "user-session")
+		session.Values["username"] = username
+		session.Values["loggedIn"] = true
+		session.Values["UserID"] = userID
+
+		err = session.Save(r, w)
+		if err != nil {
+			log.Printf("Error saving session: %v", err)
+			http.Error(w, "Failed to save session", http.StatusInternalServerError)
+			return
+		}
+
+		log.Printf("User logged in: %s with user ID: %d", username, userID)
+		http.Redirect(w, r, "/home", http.StatusSeeOther)
+	}
+}
+
+// homeHandler renders the home page after verifying if the user is logged in
+func HomeHandler(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {
+	// Retrieve session data
+	session, _ := store.Get(r, "user-session")
+	log.Printf("Session values after login: %v", session.Values)
+
+	// Check if the user is logged in
+	loggedIn, _ := session.Values["loggedIn"].(bool)
+	username, _ := session.Values["username"].(string)
+
+	// If user is not logged in, redirect to login page
+	if !loggedIn {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
-	// Step 2: Convert userID from string to int
-	userID, err := strconv.Atoi(userIDStr)
+	// Parse and render the home page template
+	tmpl, err := template.ParseFiles("view/home.html")
 	if err != nil {
-		log.Println("Failed to convert user_id to int:", err)
+		// If there is an error parsing the template, log it and return an internal server error
+		log.Printf("Template parsing error: %v\n", err)
+		http.Error(w, "Internal server error.", http.StatusInternalServerError)
+		return
+	}
+
+	// Execute the template with user data (login status, username, and membership tier)
+	tmpl.Execute(w, struct {
+		isLoggedIn     bool
+		Username       string
+		MembershipTier string
+	}{
+		isLoggedIn: loggedIn,
+		Username:   username,
+	})
+
+	// Send a success message as a JSON response (for any possible API integration)
+	response := struct {
+		Message string `json:"message"`
+	}{"Login successful"}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(response)
+}
+
+// logoutHandler logs the user out by clearing the session and redirecting to the login page
+func LogoutHandler(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {
+	// Retrieve session data
+	session, _ := store.Get(r, "user-session")
+
+	// Clear the session values (logout the user)
+	session.Values["loggedIn"] = false
+	session.Values["username"] = nil
+	session.Values["UserID"] = nil
+
+	// Save the session changes
+	session.Save(r, w)
+
+	// Redirect the user to the login page after logging out
+	http.Redirect(w, r, "/login", http.StatusSeeOther)
+}
+
+// Helper function to render error messages
+func renderError(w http.ResponseWriter, message string) {
+	tmpl, _ := template.ParseFiles("view/register.html")
+	tmpl.Execute(w, struct {
+		ErrorMessage string
+	}{ErrorMessage: message})
+}
+
+func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB, store *sessions.CookieStore) {
+	session, _ := store.Get(r, "user-session")
+	loggedIn, _ := session.Values["loggedIn"].(bool)
+	username, _ := session.Values["username"].(string)
+
+	if !loggedIn {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	type ProfileData struct {
+		Username     string
+		Email        string
+		DateOfBirth  string
+		ContactNo    string
+		ErrorMessage string
+		Message      string
+	}
+
+	if r.Method == http.MethodGet {
+		user, err := model.GetUserByUsername(db, username)
+		if err != nil {
+			log.Printf("Error fetching user details: %v", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+
+		tmpl, err := template.ParseFiles("view/profile.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+
+		tmpl.Execute(w, ProfileData{
+			Username:     user.Username,
+			Email:        user.Email,
+			DateOfBirth:  user.DateOfBirth,
+			ContactNo:    user.ContactNo,
+			ErrorMessage: "",
+			Message:      "",
+		})
+	} else if r.Method == http.MethodPost {
+		newUsername := r.FormValue("username")
+		newEmail := r.FormValue("email")
+		newPassword := r.FormValue("password")
+		newContactNo := r.FormValue("contactNo")
+
+		if !isValidEmail(newEmail) {
+			tmpl, _ := template.ParseFiles("view/profile.html")
+			tmpl.Execute(w, ProfileData{
+				Username:     newUsername,
+				Email:        newEmail,
+				ContactNo:    newContactNo,
+				ErrorMessage: "Invalid email address.",
+				Message:      "",
+			})
+			return
+		}
+
+		if newPassword != "" && !isValidPassword(newPassword) {
+			tmpl, _ := template.ParseFiles("view/profile.html")
+			tmpl.Execute(w, ProfileData{
+				Username:     username,
+				Email:        newEmail,
+				ContactNo:    newContactNo,
+				ErrorMessage: "New password must be at least 8 characters long.",
+				Message:      "",
+			})
+			return
+		}
+
+		// Check if new username is already taken
+		if newUsername != username {
+			taken, err := model.IsUsernameTaken(db, newUsername)
+			if err != nil {
+				log.Printf("Error checking username availability: %v", err)
+				http.Error(w, "Internal server error.", http.StatusInternalServerError)
+				return
+			}
+			if taken {
+				tmpl, _ := template.ParseFiles("view/profile.html")
+				tmpl.Execute(w, ProfileData{
+					Username:     username,
+					Email:        newEmail,
+					ContactNo:    newContactNo,
+					ErrorMessage: "Username already taken.",
+					Message:      "",
+				})
+				return
+			}
+		}
+
+		// Hash password if provided
+		var passwordHash string
+		if newPassword != "" {
+			passwordHash = hashPassword(newPassword)
+		}
+
+		err := model.UpdateUser(db, username, newUsername, newEmail, passwordHash)
+		if err != nil {
+			log.Printf("Error updating user profile: %v", err)
+			http.Error(w, "Failed to update profile. Please try again.", http.StatusInternalServerError)
+			return
+		}
+
+		// Invalidate session and redirect
+		session.Options.MaxAge = -1
+		session.Save(r, w)
+		http.Redirect(w, r, "/login?message=Profile updated successfully. Please log in again.", http.StatusSeeOther)
+	}
+}
+
+// Forgot Password Handler
+func ForgotPasswordHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	if r.Method == http.MethodGet {
+		tmpl, err := template.ParseFiles("view/forgotPassword.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, nil)
+		return
+	}
+
+	if r.Method == http.MethodPost {
+		email := r.FormValue("email")
+
+		// Get user ID
+		userID, err := model.GetUserIDByEmail(db, email)
+		if err != nil {
+			http.Error(w, "Database error", http.StatusInternalServerError)
+			return
+		}
+		if userID == 0 {
+			http.Error(w, "User not found", http.StatusNotFound)
+			return
+		}
+
+		// Generate reset token
+		resetToken := generateVerificationToken()
+		err = model.UpdateResetToken(db, userID, resetToken)
+		if err != nil {
+			http.Error(w, "Failed to generate reset token", http.StatusInternalServerError)
+			return
+		}
+
+		// Send reset password email
+		sendResetPasswordEmail(email, resetToken)
+		fmt.Fprintln(w, "Password reset email sent.")
+	}
+}
+
+// Reset Password Handler
+func ResetPasswordHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	log.Printf("Incoming request: %s %s", r.Method, r.URL.Path)
+
+	token := r.URL.Query().Get("token")
+	if token == "" {
+		token = r.FormValue("token") // Retrieve from form if not in URL
+	}
+	token, err := url.QueryUnescape(token)
+	if err != nil {
+		log.Printf("Token decoding error: %v\n", err)
+		http.Error(w, "Invalid token", http.StatusBadRequest)
+		return
+	}
+
+	// Get user ID by reset token
+	userID, err := model.GetUserIDByResetToken(db, token)
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	if userID == 0 {
+		http.Error(w, "Invalid or expired token", http.StatusBadRequest)
 		return
 	}
 
 	if r.Method == http.MethodGet {
-		user, err := model.GetUserByID(db, userID)
+		tmpl, err := template.ParseFiles("view/resetPassword.html")
 		if err != nil {
-			http.Error(w, "User not found", http.StatusNotFound)
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
 			return
 		}
-		tmpl.Execute(w, map[string]interface{}{"User": user})
+		tmpl.Execute(w, struct{ Token string }{Token: token})
 		return
 	}
 
-	// Handle POST request to update user details
-	var updatedUser model.User
-	updatedUser.Username = r.FormValue("username")
-	updatedUser.Email = strings.TrimSpace(r.FormValue("email"))
-	updatedUser.ContactNo = r.FormValue("contact")
-	updatedUser.DateOfBirth = r.FormValue("dob")
-	passwordHash := r.FormValue("password")
+	if r.Method == http.MethodPost {
+		newPassword := r.FormValue("new-password")
+		hashedPassword := hashPassword(newPassword)
 
-	// Update the user's profile in the database
-	err = model.UpdateUserProfile(db, userID, updatedUser, passwordHash)
-	if err != nil {
-		tmpl.Execute(w, map[string]interface{}{"Error": "Failed to update profile"})
-		return
+		// Update password in database
+		err = model.ResetPassword(db, userID, hashedPassword)
+		if err != nil {
+			http.Error(w, "Failed to reset password", http.StatusInternalServerError)
+			return
+		}
+
+		fmt.Fprintln(w, "Password has been successfully reset.")
 	}
-
-	// Render success message and redirect to profile page
-	tmpl.Execute(w, map[string]interface{}{"Success": "Profile updated successfully"})
-	http.Redirect(w, r, "/profile", http.StatusSeeOther)
 }
 
-// LogoutHandler clears the user session and redirects to the login page.
-func LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	// Log the logout event
-	log.Println("Processing logout request")
-
-	// Clear the user_id cookie
-	http.SetCookie(w, &http.Cookie{
-		Name:   "user_id",
-		Value:  "",
-		Path:   "/",
-		MaxAge: -1,
-	})
-
-	// Optionally, log the successful logout
-	log.Println("User logged out successfully. Redirecting to login page...")
-
-	// Redirect to the login page
-	http.Redirect(w, r, "/login", http.StatusSeeOther)
-}
+// jesiah ended
