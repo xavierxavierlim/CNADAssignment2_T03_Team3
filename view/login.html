@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        /* General Reset */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Roboto", Arial, sans-serif;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: #4e54c8;
+            font-size: 1.8rem;
+        }
+
+        .system-title {
+            font-size: 1.2rem;
+            color: #6a11cb;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        input, select, button {
+            width: 100%;
+            max-width: 350px;
+            padding: 12px;
+            margin: 0 auto 15px;
+            display: block;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: #6a11cb;
+            box-shadow: 0 0 5px rgba(106, 17, 203, 0.4);
+        }
+
+        button {
+            background-color: #2575fc;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+
+        button:hover {
+            background-color: #4e54c8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .register-link a {
+            color: #2575fc;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+            color: #4e54c8;
+        }
+
+        @media screen and (max-width: 768px) {
+            .login-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            button {
+                font-size: 14px;
+            }
+        }
+    </style>
+    <script>
+        function toggleLoginMethod() {
+            const method = document.getElementById("loginMethod").value;
+            document.getElementById("emailLogin").style.display = method === "email" ? "block" : "none";
+            document.getElementById("phoneLogin").style.display = method === "phone" ? "block" : "none";
+        }
+    </script>
+</head>
+<body>
+    <div class="login-container">
+        <div class="system-title"></div>
+        <h1>User Login</h1>
+        {{if .Error}}
+            <p class="error">{{.Error}}</p>
+        {{end}}
+        <form method="POST" action="/login">
+            <label for="loginMethod">Login Method:</label>
+            <select id="loginMethod" name="loginMethod" onchange="toggleLoginMethod()">
+                <option value="email">Email</option>
+                <option value="phone">Phone</option>
+            </select>
+            <div id="emailLogin">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email">
+            </div>
+            <div id="phoneLogin" style="display: none;">
+                <label for="phone">Phone:</label>
+                <input type="text" id="phone" name="phone" placeholder="Enter your phone number">
+            </div>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            <button type="submit">Login</button>
+        </form>
+        <div class="register-link">
+            <p>Don't have an account? <a href="/register">Register here</a></p>
+        </div>
+    </div>
+</body>
+</html>

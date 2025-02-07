@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Profile</title>
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: linear-gradient(to bottom right, #6a11cb, #2575fc);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+        .profile-container {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            text-align: left;
+        }
+        h1 {
+            text-align: center;
+            color: #4e54c8;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .error {
+            color: #e74c3c;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .success {
+            color: #2ecc71;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        input:focus {
+            border-color: #4e54c8;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background: #4e54c8;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background: #6a11cb;
+        }
+        .back-button {
+            text-align: center;
+            display: block;
+            margin-top: 15px;
+            padding: 12px;
+            font-size: 16px;
+            color: #fff;
+            background: #6c757d;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+        .back-button:hover {
+            background: #5a6268;
+        }
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            .profile-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <h1>Update Your Profile</h1>
+
+        <!-- Display error or success messages -->
+        {{if .Error}}
+            <p class="error">{{.Error}}</p>
+        {{end}}
+        {{if .Success}}
+            <p class="success">{{.Success}}</p>
+        {{end}}
+
+        <!-- Profile update form -->
+        <form method="POST" action="/update">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" value="{{.User.Name}}" placeholder="Enter your name" required>
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="{{.User.Email}}" placeholder="Enter your email" required>
+
+            <label for="phone">Phone</label>
+            <input type="text" id="phone" name="phone" value="{{.User.Phone}}" placeholder="Enter your phone number" required>
+
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" placeholder="Leave blank to keep current password">
+
+            <button type="submit">Save Changes</button>
+        </form>
+
+        <!-- Back to Profile button -->
+        <a href="/details" class="back-button">Back to Profile</a>
+    </div>
+</body>
+</html>
