@@ -176,9 +176,16 @@
 
             <label for="contactNo">Contact Number</label>
             <input type="text" id="contactNo" name="contactNo" value="{{.ContactNo}}" required>
-
+            <!-- Date of Birth Field -->
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" name="dob" value="{{.DOB}}" required>
             <label for="password">New Password (optional)</label>
-            <input type="password" id="password" name="password" placeholder="Enter new password (optional)">
+<div style="position: relative; display: flex; align-items: center;">
+    <input type="password" id="password" name="password" placeholder="Enter new password (optional)" style="width: 100%; padding-right: 40px;">
+    <span onclick="togglePassword()" style="position: absolute; right: 10px; cursor: pointer;">
+        👁️
+    </span>
+</div>
 
             <button type="submit">Save Changes</button>
         </form>
@@ -194,6 +201,15 @@
     <footer>
         &copy; 2024 Better Call Volt. All rights reserved.
     </footer>
-
+    <script>
+        function togglePassword() {
+            var passwordInput = document.getElementById("password");
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";  // Show password
+            } else {
+                passwordInput.type = "password"; // Hide password
+            }
+        }
+        </script>
 </body>
 </html>

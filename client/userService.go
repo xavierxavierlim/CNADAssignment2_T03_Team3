@@ -19,6 +19,16 @@ import (
 	"github.com/gorilla/sessions"
 )
 
+// encodeCookie safely encodes a string to base64 format for secure usage in cookies.
+func encodeCookie(value string) string {
+	return base64.URLEncoding.EncodeToString([]byte(value))
+}
+
+// decodeCookie decodes a base64-encoded cookie value.
+func decodeCookie(value string) (string, error) {
+	decoded, err := base64.URLEncoding.DecodeString(value)
+	return string(decoded), err
+}
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		tmpl, err := template.ParseFiles("view/index.html")
