@@ -69,8 +69,11 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		controller.IndexHandler(w, r)
 	})
+	mux.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
+		controller.LoginHandler(w, r, db)
+	})
 	mux.HandleFunc("/home", func(w http.ResponseWriter, r *http.Request) {
-		controller.HomeHandler(w, r, store)
+		controller.HomeHandler(w, r)
 	})
 	mux.HandleFunc("/register", func(w http.ResponseWriter, r *http.Request) {
 		controller.RegisterHandler(w, r, db)
@@ -91,13 +94,13 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	//	controller.DetailsHandler(w, r, db)
 	//})
 	mux.HandleFunc("/profile", func(w http.ResponseWriter, r *http.Request) {
-		controller.ProfileHandler(w, r, db, store)
+		controller.ProfileHandler(w, r, db)
 	})
 	//mux.HandleFunc("/update", func(w http.ResponseWriter, r *http.Request) {
 	//	controller.UpdateDetailsHandler(w, r, db)
 	//})
 	mux.HandleFunc("/logout", func(w http.ResponseWriter, r *http.Request) {
-		controller.LogoutHandler(w, r, store)
+		controller.LogoutHandler(w, r)
 	})
 	mux.HandleFunc("/view_appointments", func(w http.ResponseWriter, r *http.Request) {
 		controller.ViewAppointments(w, r, db)

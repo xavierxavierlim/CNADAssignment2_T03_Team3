@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 )
 
 // InitDB initializes a database connection using provided credentials and database name.
@@ -135,7 +136,7 @@ func LoginUserByEmail(db *sql.DB, email string) (int, string, string, bool, erro
 type User struct {
 	Username    string
 	Email       string
-	DateOfBirth string
+	DateOfBirth time.Time
 	ContactNo   string
 }
 
@@ -167,9 +168,9 @@ func IsUsernameTaken(db *sql.DB, newUsername string) (bool, error) {
 }
 
 // UpdateUser updates the user's profile information.
-func UpdateUser(db *sql.DB, oldUsername, newUsername, newEmail, newPasswordHash string) error {
-	query := "UPDATE User SET username = ?, email = ?"
-	args := []interface{}{newUsername, newEmail}
+func UpdateUser(db *sql.DB, oldUsername, newUsername, newEmail, newPasswordHash string, dob time.Time, contactNo string) error {
+	query := "UPDATE User SET username = ?, email = ?, DateOfBirth = ?, ContactNo = ?"
+	args := []interface{}{newUsername, newEmail, dob, contactNo}
 
 	// If a new password is provided, include it in the query
 	if newPasswordHash != "" {

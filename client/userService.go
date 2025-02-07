@@ -7,7 +7,6 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"html/template"
 	"log"
@@ -15,8 +14,7 @@ import (
 	"net/smtp"
 	"net/url"
 	"regexp"
-
-	"github.com/gorilla/sessions"
+	"time"
 )
 
 // encodeCookie safely encodes a string to base64 format for secure usage in cookies.
@@ -303,8 +301,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 }
 
 // loginHandler handles both GET and POST requests for the login form
-// LoginHandler handles user login
-func LoginHandler(w http.ResponseWriter, r *http.Request, db *sql.DB, store *sessions.CookieStore) {
+func LoginHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	if r.Method == http.MethodGet {
 		message := r.URL.Query().Get("message")
 		tmpl, err := template.ParseFiles("view/login.html")
@@ -334,45 +331,40 @@ func LoginHandler(w http.ResponseWriter, r *http.Request, db *sql.DB, store *ses
 
 		// Validate login credentials
 		if userID == 0 || hashPassword(password) != storedPasswordHash {
-			tmpl, err := template.ParseFiles("view/login.html")
-			if err != nil {
-				log.Printf("Template parsing error: %v\n", err)
-				http.Error(w, "Internal server error.", http.StatusInternalServerError)
-				return
-			}
+			tmpl, _ := template.ParseFiles("view/login.html")
 			tmpl.Execute(w, struct {
 				ErrorMessage string
 				Message      string
 			}{ErrorMessage: "Invalid email or password", Message: ""})
-			log.Println("Invalid login attempt")
 			return
 		}
 
 		if !isVerified {
-			tmpl, err := template.ParseFiles("view/login.html")
-			if err != nil {
-				log.Printf("Template parsing error: %v\n", err)
-				http.Error(w, "Internal server error.", http.StatusInternalServerError)
-				return
-			}
+			tmpl, _ := template.ParseFiles("view/login.html")
 			tmpl.Execute(w, struct {
 				ErrorMessage string
 			}{ErrorMessage: "Please verify your email first."})
 			return
 		}
 
-		// Save user details in the session
-		session, _ := store.Get(r, "user-session")
-		session.Values["username"] = username
-		session.Values["loggedIn"] = true
-		session.Values["UserID"] = userID
+		// **Set Cookies for User Authentication**
+		http.SetCookie(w, &http.Cookie{
+			Name:     "username",
+			Value:    encodeCookie(username),
+			Path:     "/",
+			HttpOnly: true,
+			Secure:   true,
+			SameSite: http.SameSiteLaxMode,
+		})
 
-		err = session.Save(r, w)
-		if err != nil {
-			log.Printf("Error saving session: %v", err)
-			http.Error(w, "Failed to save session", http.StatusInternalServerError)
-			return
-		}
+		http.SetCookie(w, &http.Cookie{
+			Name:     "userID",
+			Value:    encodeCookie(fmt.Sprintf("%d", userID)),
+			Path:     "/",
+			HttpOnly: true,
+			Secure:   true,
+			SameSite: http.SameSiteLaxMode,
+		})
 
 		log.Printf("User logged in: %s with user ID: %d", username, userID)
 		http.Redirect(w, r, "/home", http.StatusSeeOther)
@@ -380,63 +372,51 @@ func LoginHandler(w http.ResponseWriter, r *http.Request, db *sql.DB, store *ses
 }
 
 // homeHandler renders the home page after verifying if the user is logged in
-func HomeHandler(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {
-	// Retrieve session data
-	session, _ := store.Get(r, "user-session")
-	log.Printf("Session values after login: %v", session.Values)
-
-	// Check if the user is logged in
-	loggedIn, _ := session.Values["loggedIn"].(bool)
-	username, _ := session.Values["username"].(string)
-
-	// If user is not logged in, redirect to login page
-	if !loggedIn {
+func HomeHandler(w http.ResponseWriter, r *http.Request) {
+	usernameCookie, err := r.Cookie("username")
+	if err != nil {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
-	// Parse and render the home page template
+	username, err := decodeCookie(usernameCookie.Value)
+	if err != nil {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
 	tmpl, err := template.ParseFiles("view/home.html")
 	if err != nil {
-		// If there is an error parsing the template, log it and return an internal server error
 		log.Printf("Template parsing error: %v\n", err)
 		http.Error(w, "Internal server error.", http.StatusInternalServerError)
 		return
 	}
 
-	// Execute the template with user data (login status, username, and membership tier)
 	tmpl.Execute(w, struct {
-		isLoggedIn     bool
-		Username       string
-		MembershipTier string
+		Username string
 	}{
-		isLoggedIn: loggedIn,
-		Username:   username,
+		Username: username,
 	})
-
-	// Send a success message as a JSON response (for any possible API integration)
-	response := struct {
-		Message string `json:"message"`
-	}{"Login successful"}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(response)
 }
 
 // logoutHandler logs the user out by clearing the session and redirecting to the login page
-func LogoutHandler(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {
-	// Retrieve session data
-	session, _ := store.Get(r, "user-session")
+func LogoutHandler(w http.ResponseWriter, r *http.Request) {
+	// Delete cookies by setting MaxAge to -1
+	http.SetCookie(w, &http.Cookie{
+		Name:   "username",
+		Value:  "",
+		Path:   "/",
+		MaxAge: -1,
+	})
 
-	// Clear the session values (logout the user)
-	session.Values["loggedIn"] = false
-	session.Values["username"] = nil
-	session.Values["UserID"] = nil
+	http.SetCookie(w, &http.Cookie{
+		Name:   "userID",
+		Value:  "",
+		Path:   "/",
+		MaxAge: -1,
+	})
 
-	// Save the session changes
-	session.Save(r, w)
-
-	// Redirect the user to the login page after logging out
+	// Redirect to login page
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
@@ -448,26 +428,38 @@ func renderError(w http.ResponseWriter, message string) {
 	}{ErrorMessage: message})
 }
 
-func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB, store *sessions.CookieStore) {
-	session, _ := store.Get(r, "user-session")
-	loggedIn, _ := session.Values["loggedIn"].(bool)
-	username, _ := session.Values["username"].(string)
+// ProfileData struct to store user details for rendering in the template
+type ProfileData struct {
+	Username     string
+	Email        string
+	DateOfBirth  string
+	ContactNo    string
+	ErrorMessage string
+	Message      string
+}
 
-	if !loggedIn {
+// ProfileHandler handles GET and POST requests for the profile page
+func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	// Retrieve username from cookie
+	cookie, err := r.Cookie("username")
+	if err != nil || cookie.Value == "" {
+		log.Println("Error retrieving cookie or cookie is empty:", err)
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
-	type ProfileData struct {
-		Username     string
-		Email        string
-		DateOfBirth  string
-		ContactNo    string
-		ErrorMessage string
-		Message      string
+	// Decode the cookie value (if it was encoded)
+	username, err := decodeCookie(cookie.Value) // Ensure this function correctly decodes the cookie
+	if err != nil {
+		log.Println("Error decoding cookie:", err)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
 	}
 
+	log.Println("Authenticated user:", username) // Debugging log
+
 	if r.Method == http.MethodGet {
+		// Fetch user details from the database
 		user, err := model.GetUserByUsername(db, username)
 		if err != nil {
 			log.Printf("Error fetching user details: %v", err)
@@ -475,6 +467,10 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB, store *s
 			return
 		}
 
+		// Format DateOfBirth for HTML input field
+		formattedDOB := user.DateOfBirth.Format("2006-01-02")
+
+		// Render profile page
 		tmpl, err := template.ParseFiles("view/profile.html")
 		if err != nil {
 			log.Printf("Template parsing error: %v", err)
@@ -485,41 +481,44 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB, store *s
 		tmpl.Execute(w, ProfileData{
 			Username:     user.Username,
 			Email:        user.Email,
-			DateOfBirth:  user.DateOfBirth,
+			DateOfBirth:  formattedDOB, // Correct format for <input type="date">
 			ContactNo:    user.ContactNo,
 			ErrorMessage: "",
 			Message:      "",
 		})
 	} else if r.Method == http.MethodPost {
+		// Get form values
 		newUsername := r.FormValue("username")
 		newEmail := r.FormValue("email")
 		newPassword := r.FormValue("password")
 		newContactNo := r.FormValue("contactNo")
+		newDOB := r.FormValue("dob")
 
+		// Validate email
 		if !isValidEmail(newEmail) {
 			tmpl, _ := template.ParseFiles("view/profile.html")
 			tmpl.Execute(w, ProfileData{
 				Username:     newUsername,
 				Email:        newEmail,
+				DateOfBirth:  newDOB,
 				ContactNo:    newContactNo,
 				ErrorMessage: "Invalid email address.",
-				Message:      "",
 			})
 			return
 		}
 
+		// Validate password if changed
 		if newPassword != "" && !isValidPassword(newPassword) {
 			tmpl, _ := template.ParseFiles("view/profile.html")
 			tmpl.Execute(w, ProfileData{
 				Username:     username,
 				Email:        newEmail,
+				DateOfBirth:  newDOB,
 				ContactNo:    newContactNo,
 				ErrorMessage: "New password must be at least 8 characters long.",
-				Message:      "",
 			})
 			return
 		}
-
 		// Check if new username is already taken
 		if newUsername != username {
 			taken, err := model.IsUsernameTaken(db, newUsername)
@@ -541,22 +540,37 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB, store *s
 			}
 		}
 
-		// Hash password if provided
-		var passwordHash string
-		if newPassword != "" {
-			passwordHash = hashPassword(newPassword)
+		// Parse Date of Birth string into time.Time format
+		parsedDOB, err := time.Parse("2006-01-02", newDOB)
+		if err != nil {
+			log.Println("Error parsing date of birth:", err)
+			tmpl, _ := template.ParseFiles("view/profile.html")
+			tmpl.Execute(w, ProfileData{
+				Username:     username,
+				Email:        newEmail,
+				DateOfBirth:  newDOB,
+				ContactNo:    newContactNo,
+				ErrorMessage: "Invalid date format.",
+			})
+			return
 		}
 
-		err := model.UpdateUser(db, username, newUsername, newEmail, passwordHash)
+		// Update user in the database
+		err = model.UpdateUser(db, username, newUsername, newEmail, newPassword, parsedDOB, newContactNo)
 		if err != nil {
 			log.Printf("Error updating user profile: %v", err)
 			http.Error(w, "Failed to update profile. Please try again.", http.StatusInternalServerError)
 			return
 		}
 
-		// Invalidate session and redirect
-		session.Options.MaxAge = -1
-		session.Save(r, w)
+		// Clear the cookie (force user to log in again)
+		http.SetCookie(w, &http.Cookie{
+			Name:    "username",
+			Value:   "",
+			Expires: time.Now().Add(-time.Hour),
+			Path:    "/",
+		})
+
 		http.Redirect(w, r, "/login?message=Profile updated successfully. Please log in again.", http.StatusSeeOther)
 	}
 }

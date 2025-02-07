@@ -13,6 +13,7 @@ CREATE TABLE User (
     password_hash VARCHAR(255) NOT NULL,
     verification_token VARCHAR(255),
     is_verified BOOLEAN DEFAULT FALSE
+    reset_token VARCHAR(255)
 );
 
 -- Assessment Table

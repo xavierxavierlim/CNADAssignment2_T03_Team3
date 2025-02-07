@@ -178,7 +178,8 @@
             <input type="text" id="contactNo" name="contactNo" value="{{.ContactNo}}" required>
             <!-- Date of Birth Field -->
             <label for="dob">Date of Birth</label>
-            <input type="date" id="dob" name="dob" value="{{.DOB}}" required>
+            <input type="date" id="dob" name="dob" value="{{.DateOfBirth}}" required>
+
             <label for="password">New Password (optional)</label>
 <div style="position: relative; display: flex; align-items: center;">
     <input type="password" id="password" name="password" placeholder="Enter new password (optional)" style="width: 100%; padding-right: 40px;">
@@ -192,14 +193,14 @@
 
         <!-- Button Container -->
         <div class="button-container">
-            <!-- Back to Dashboard Button -->
             <a href="/home" class="back-btn">Back to Home</a>
         </div>
+        
     </div>
 
     <!-- Footer Section -->
     <footer>
-        &copy; 2024 Better Call Volt. All rights reserved.
+        &copy; 2024 ElderCare. All rights reserved.
     </footer>
     <script>
         function togglePassword() {
