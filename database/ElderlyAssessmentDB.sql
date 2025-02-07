@@ -2,7 +2,7 @@
 CREATE DATABASE ElderlyAssessmentDB;
 */
 USE ElderlyAssessmentDB;
-
+/*
 -- User Table
 CREATE TABLE User (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -39,8 +39,23 @@ CREATE TABLE AssessmentResult (
     FOREIGN KEY (UserID) REFERENCES User(id) ON DELETE CASCADE,
     FOREIGN KEY (AssessmentID) REFERENCES Assessment(AssessmentID) ON DELETE CASCADE
 );
+*/
+-- Appointment Table (Updated to include AssessmentResultID)
+CREATE TABLE Appointment (
+    AppointmentID INT AUTO_INCREMENT PRIMARY KEY,
+    UserID INT NOT NULL,
+    AppointmentDate DATETIME NOT NULL,
+    Status ENUM('Scheduled', 'Completed', 'Cancelled') DEFAULT 'Scheduled',
+    Priority ENUM('Low', 'Moderate', 'High', 'Urgent') DEFAULT 'Low',
+    AssessmentResultID INT,
+    FOREIGN KEY (UserID) REFERENCES User(id) ON DELETE CASCADE,
+    FOREIGN KEY (AssessmentResultID) REFERENCES AssessmentResult(AssessmentResultID) ON DELETE SET NULL
+);
+
 
 -- Select data for validation
 SELECT * FROM User;
 SELECT * FROM Assessment;
 SELECT * FROM AssessmentResult;
+SELECT * FROM Appointment;
+

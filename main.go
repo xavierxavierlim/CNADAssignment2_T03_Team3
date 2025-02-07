@@ -99,5 +99,11 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/logout", func(w http.ResponseWriter, r *http.Request) {
 		controller.LogoutHandler(w, r, store)
 	})
+	mux.HandleFunc("/view_appointments", func(w http.ResponseWriter, r *http.Request) {
+		controller.ViewAppointments(w, r, db)
+	})
+	mux.HandleFunc("/avail_timeslots", func(w http.ResponseWriter, r *http.Request) {
+		controller.AvailableTimeslots(w, r, db)
+	})
 	return mux
 }

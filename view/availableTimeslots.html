@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Time Slots</title>
+    <style>
+        /* High-contrast styles for readability */
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            font-size: 20px;
+            line-height: 1.6;
+        }
+
+        h2 {
+            font-size: 30px;
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            font-size: 22px;
+            border: 2px solid #fff;
+        }
+
+        th {
+            background-color: #333333;
+            color: #FFD700;
+        }
+
+        tr:nth-child(even) {
+            background-color: #444444;
+        }
+
+        tr:nth-child(odd) {
+            background-color: #333333;
+        }
+
+        select {
+            font-size: 22px;
+            padding: 10px;
+            margin-top: 10px;
+            background-color: #333333;
+            color: #FFD700;
+            border: 2px solid #FFD700;
+        }
+
+        button {
+            background-color: #FFD700;
+            color: #000000;
+            padding: 10px 20px;
+            font-size: 22px;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #ffcc00;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Available Time Slots for Your Appointment</h2>
+
+<!-- Form to select a timeslot -->
+<form method="POST" action="/confirm-appointment">
+    <label for="timeslot">Select a Timeslot:</label>
+    <select name="timeslot" id="timeslot">
+        <!-- Loop through available timeslots and display them -->
+        {{range .Timeslots}}
+            <option value="{{.TimeslotID}}">{{.StartTime}} to {{.EndTime}}</option>
+        {{end}}
+    </select>
+
+    <button type="submit">Confirm Appointment</button>
+</form>
+
+</body>
+</html>
