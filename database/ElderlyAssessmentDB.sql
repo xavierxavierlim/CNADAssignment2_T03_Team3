@@ -12,8 +12,7 @@ CREATE TABLE User (
     ContactNo VARCHAR(15) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     verification_token VARCHAR(255),
-    is_verified BOOLEAN DEFAULT FALSE,
-    reset_token VARCHAR(255)
+    is_verified BOOLEAN DEFAULT FALSE
 );
 
 -- Assessment Table
@@ -39,8 +38,16 @@ CREATE TABLE AssessmentResult (
     FOREIGN KEY (UserID) REFERENCES User(id) ON DELETE CASCADE,
     FOREIGN KEY (AssessmentID) REFERENCES Assessment(AssessmentID) ON DELETE CASCADE
 );
-*/
--- Appointment Table (Updated to include AssessmentResultID)
+
+-- Timeslot Table
+CREATE TABLE Timeslot (
+    TimeslotID INT AUTO_INCREMENT PRIMARY KEY,
+    StartTime DATETIME NOT NULL,
+    EndTime DATETIME NOT NULL,
+    IsAvailable BOOLEAN DEFAULT TRUE -- To track if the timeslot is available
+);
+
+-- Appointment Table (Updated)
 CREATE TABLE Appointment (
     AppointmentID INT AUTO_INCREMENT PRIMARY KEY,
     UserID INT NOT NULL,
@@ -48,9 +55,43 @@ CREATE TABLE Appointment (
     Status ENUM('Scheduled', 'Completed', 'Cancelled') DEFAULT 'Scheduled',
     Priority ENUM('Low', 'Moderate', 'High', 'Urgent') DEFAULT 'Low',
     AssessmentResultID INT,
+    TimeslotID INT, -- Foreign Key to link the appointment with a timeslot
     FOREIGN KEY (UserID) REFERENCES User(id) ON DELETE CASCADE,
-    FOREIGN KEY (AssessmentResultID) REFERENCES AssessmentResult(AssessmentResultID) ON DELETE SET NULL
+    FOREIGN KEY (AssessmentResultID) REFERENCES AssessmentResult(AssessmentResultID) ON DELETE SET NULL,
+    FOREIGN KEY (TimeslotID) REFERENCES Timeslot(TimeslotID) ON DELETE SET NULL -- Link to Timeslot Table
 );
+*/
+
+   
+UPDATE User
+SET verification_token = NULL, is_verified = 1
+WHERE id = 1;
+
+-- Appointment 1 for UserID = 3 (Scheduled)
+INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID)
+VALUES
+(1, '2025-03-01 10:00:00', 'Scheduled', 'High', NULL);
+
+
+-- Insert mock timeslots
+INSERT INTO Timeslot (StartTime, EndTime)
+VALUES
+('2025-03-01 10:00:00', '2025-03-01 10:30:00'),
+('2025-03-01 11:00:00', '2025-03-01 11:30:00'),
+('2025-03-01 14:00:00', '2025-03-01 14:30:00'),
+('2025-03-01 15:00:00', '2025-03-01 15:30:00');
+
+
+-- Insert appointments for UserID = 3
+INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID, TimeslotID)
+VALUES
+(1, '2025-03-01 10:00:00', 'Scheduled', 'High', NULL, 1),  -- Links to Timeslot 1
+(1, '2025-03-01 11:00:00', 'Scheduled', 'Moderate', NULL, 2), -- Links to Timeslot 2
+(1, '2025-03-01 14:00:00', 'Scheduled', 'Low', NULL, 3),  -- Links to Timeslot 3
+(1, '2025-03-01 15:00:00', 'Scheduled', 'Urgent', NULL, 4); -- Links to Timeslot 4
+
+SELECT AppointmentID, UserID, AppointmentDate, Status, Priority, AssessmentResultID FROM Appointment WHERE UserID = 3;
+
 
 
 -- Select data for validation
