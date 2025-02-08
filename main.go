@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	_ "github.com/go-sql-driver/mysql" // MySQL driver for database interaction
 	"github.com/gorilla/sessions"
@@ -58,6 +59,19 @@ func main() {
 			}
 		}(service.name, service.port, service.handler)
 	}
+
+	// Set the timezone to Singapore (SGT)
+	location, err := time.LoadLocation("Asia/Singapore")
+	if err != nil {
+		log.Fatal("Error loading Singapore timezone:", err)
+	}
+
+	// Set the global time zone for all time operations
+	time.Local = location
+
+	// Get current time in Singapore timezone
+	now := time.Now().In(location)
+	fmt.Println("Current time in Singapore:", now.Format("2006-01-02 15:04:05"))
 
 	// Keep the main program running
 	select {}
@@ -124,6 +138,9 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	})
 	mux.HandleFunc("/avail_timeslots", func(w http.ResponseWriter, r *http.Request) {
 		controller.AvailableTimeslots(w, r, db)
+	})
+	mux.HandleFunc("/confirm-appointment", func(w http.ResponseWriter, r *http.Request) {
+		controller.ConfirmAppointment(w, r, db)
 	})
 
 	// Clinic Service

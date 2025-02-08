@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Available Time Slots</title>
     <style>
-        /* High-contrast styles for readability */
         body {
             background-color: #000000;
             color: #ffffff;
@@ -20,39 +19,26 @@
             font-weight: bold;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
+        .timeslot-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
-        th, td {
-            padding: 15px;
-            text-align: left;
+        .timeslot-button {
+            background-color: #FFD700;
+            color: #000000;
+            padding: 20px 30px;
             font-size: 22px;
-            border: 2px solid #fff;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            width: 200px;
+            text-align: center;
         }
 
-        th {
-            background-color: #333333;
-            color: #FFD700;
-        }
-
-        tr:nth-child(even) {
-            background-color: #444444;
-        }
-
-        tr:nth-child(odd) {
-            background-color: #333333;
-        }
-
-        select {
-            font-size: 22px;
-            padding: 10px;
-            margin-top: 10px;
-            background-color: #333333;
-            color: #FFD700;
-            border: 2px solid #FFD700;
+        .timeslot-button:hover {
+            background-color: #ffcc00;
         }
 
         button {
@@ -69,6 +55,11 @@
         button:hover {
             background-color: #ffcc00;
         }
+
+        /* Hide the input that stores the selected timeslot ID */
+        input[type="hidden"] {
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -76,17 +67,41 @@
 <h2>Available Time Slots for Your Appointment</h2>
 
 <!-- Form to select a timeslot -->
-<form method="POST" action="/confirm-appointment">
-    <label for="timeslot">Select a Timeslot:</label>
-    <select name="timeslot" id="timeslot">
-        <!-- Loop through available timeslots and display them -->
+<form method="POST">
+    <div class="timeslot-buttons">
         {{range .Timeslots}}
-            <option value="{{.TimeslotID}}">{{.StartTime}} to {{.EndTime}}</option>
+            <!-- When the button is clicked, set the value of the hidden input to the TimeslotID -->
+            <input type="button" class="timeslot-button" value="{{.StartTime.Format "2006-01-02 15:04:05"}} to {{.EndTime.Format "2006-01-02 15:04:05"}}" 
+                   onclick="selectTimeslot({{.TimeslotID}})">
         {{end}}
-    </select>
+    </div>
 
+    <!-- Hidden input field to store the selected timeslot ID -->
+    <input type="hidden" name="timeslot" id="selectedTimeslot" required>
+
+    <!-- Confirm button -->
     <button type="submit">Confirm Appointment</button>
 </form>
+
+<script>
+    // Function to store the selected timeslot ID in the hidden input field
+    function selectTimeslot(timeslotID) {
+        // Set the hidden input value to the selected timeslot ID
+        document.getElementById('selectedTimeslot').value = timeslotID;
+
+        // Provide visual feedback by highlighting the selected button
+        let buttons = document.querySelectorAll('.timeslot-button');
+        buttons.forEach(button => {
+            button.style.backgroundColor = ''; // Reset all button styles
+        });
+
+        let selectedButton = document.querySelector(`input[value='${timeslotID}']`);
+        selectedButton.style.backgroundColor = '#ffcc00'; // Highlight selected button
+
+        // Log for debugging
+        console.log('Timeslot ' + timeslotID + ' selected!');
+    }
+</script>
 
 </body>
 </html>

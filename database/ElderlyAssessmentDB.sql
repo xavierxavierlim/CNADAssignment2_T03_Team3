@@ -1,7 +1,15 @@
 /*
 CREATE DATABASE ElderlyAssessmentDB;
 */
+
+
 USE ElderlyAssessmentDB;
+
+SET SQL_SAFE_UPDATES = 0;
+-- Delete all rows using a WHERE clause with a key column (e.g., TimeslotID)
+DELETE FROM Timeslot;
+SET SQL_SAFE_UPDATES = 1;
+
 /*
 -- User Table
 CREATE TABLE User (
@@ -64,59 +72,39 @@ CREATE TABLE Appointment (
     FOREIGN KEY (TimeslotID) REFERENCES Timeslot(TimeslotID) ON DELETE SET NULL -- Link to Timeslot Table
 );
 
-CREATE TABLE clinics (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    address VARCHAR(255) NOT NULL,
-    latitude DECIMAL(10, 7) NOT NULL,
-    longitude DECIMAL(10, 7) NOT NULL,
-    contact_no VARCHAR(20)
-);
 
 -- Appointment 1 for UserID = 3 (Scheduled)
 INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID)
 VALUES
 (1, '2025-03-01 10:00:00', 'Scheduled', 'High', NULL);
 
+*/
 
--- Insert mock timeslots
-INSERT INTO Timeslot (StartTime, EndTime)
-VALUES
-('2025-03-01 10:00:00', '2025-03-01 10:30:00'),
-('2025-03-01 11:00:00', '2025-03-01 11:30:00'),
-('2025-03-01 14:00:00', '2025-03-01 14:30:00'),
-('2025-03-01 15:00:00', '2025-03-01 15:30:00');
-
-
--- Insert appointments for UserID = 3
+/*
+-- Insert appointments for UserID = 1
 INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID, TimeslotID)
 VALUES
 (1, '2025-03-01 10:00:00', 'Scheduled', 'High', NULL, 1),  -- Links to Timeslot 1
-(1, '2025-03-01 11:00:00', 'Scheduled', 'Moderate', NULL, 2), -- Links to Timeslot 2
+(1, '2025-03-01 11:00:00', 'Scheduled', 'Moderate', NULL, 2), -- Links assessmentto Timeslot 2
 (1, '2025-03-01 14:00:00', 'Scheduled', 'Low', NULL, 3),  -- Links to Timeslot 3
 (1, '2025-03-01 15:00:00', 'Scheduled', 'Urgent', NULL, 4); -- Links to Timeslot 4
 
 SELECT AppointmentID, UserID, AppointmentDate, Status, Priority, AssessmentResultID FROM Appointment WHERE UserID = 3;
-
--- Insert sample data
-INSERT INTO clinics (name, address, latitude, longitude, contact_no)
-VALUES 
-('HealthCare Clinic', '123 Wellness St, Singapore', 1.3521, 103.8198, '+65 6123 4567'),
-('FamilyCare Medical', '456 Orchard Rd, Singapore', 1.3042, 103.8318, '+65 6234 5678'),
-('Downtown Dental', '789 Marina Bay, Singapore', 1.2803, 103.8516, '+65 6345 6789'),
-('GoodLife Clinic', '101 Bukit Timah, Singapore', 1.3294, 103.8021, '+65 6456 7890'),
-('Elite Eye Center', '202 Vision Ave, Singapore', 1.3223, 103.8475, '+65 6567 8901');
 */
 
+/*
+-- Insert new 1-hour timeslots with SGT times
+INSERT INTO Timeslot (StartTime, EndTime)
+VALUES
+(CONVERT_TZ('2025-03-01 10:00:00', '+00:00', '+08:00'), CONVERT_TZ('2025-03-01 11:00:00', '+00:00', '+08:00')),
+(CONVERT_TZ('2025-03-01 11:00:00', '+00:00', '+08:00'), CONVERT_TZ('2025-03-01 12:00:00', '+00:00', '+08:00')),
+(CONVERT_TZ('2025-03-01 14:00:00', '+00:00', '+08:00'), CONVERT_TZ('2025-03-01 15:00:00', '+00:00', '+08:00')),
+(CONVERT_TZ('2025-03-01 15:00:00', '+00:00', '+08:00'), CONVERT_TZ('2025-03-01 16:00:00', '+00:00', '+08:00'));
 
-
-
+*/
 -- Select data for validation
 SELECT * FROM User;
 SELECT * FROM Assessment;
 SELECT * FROM AssessmentResult;
-SELECT * FROM Appointment;
-SELECT * FROM clinics;
-
-
+SELECT * FROM Timeslot;
 

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Appointment</title>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            font-size: 20px;
+            line-height: 1.6;
+        }
+
+        h2 {
+            font-size: 30px;
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        .appointment-details {
+            margin-top: 20px;
+        }
+
+        .appointment-details p {
+            font-size: 22px;
+            margin: 10px 0;
+        }
+
+        .appointment-button {
+            background-color: #FFD700;
+            color: #000000;
+            padding: 15px 25px;
+            font-size: 22px;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .appointment-button:hover {
+            background-color: #ffcc00;
+        }
+
+        .error, .success {
+            font-size: 20px;
+            margin-top: 20px;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Confirm Your Appointment</h2>
+
+<div class="appointment-details">
+    <p><strong>Timeslot:</strong> {{.Timeslot.StartTime}} to {{.Timeslot.EndTime}}</p>
+</div>
+
+<!-- Success or error message -->
+{{if .Success}}
+    <p class="success">{{.Success}}</p>
+{{end}}
+{{if .Error}}
+    <p class="error">{{.Error}}</p>
+{{end}}
+
+<!-- Form to confirm the appointment -->
+<form method="POST" action="/confirm-appointment">
+    <input type="hidden" name="confirm" value="true">
+    <button type="submit" class="appointment-button">Confirm Appointment</button>
+</form>
+
+</body>
+</html>

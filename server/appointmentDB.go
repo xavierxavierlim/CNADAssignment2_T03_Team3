@@ -30,9 +30,9 @@ type Timeslot struct {
 // db is the global database connection pool
 var db *sql.DB
 
-// GetAvailableTimeslots retrieves all available timeslots
+// GetAvailableTimeslots retrieves all available timeslots and converts them to Singapore Time (SGT) before displaying
 func GetAvailableTimeslots(db *sql.DB) ([]Timeslot, error) {
-	// Query to fetch all available timeslots
+	// Query to fetch all available timeslots (assuming they are stored in UTC)
 	query := "SELECT TimeslotID, StartTime, EndTime FROM Timeslot WHERE IsAvailable = TRUE"
 	rows, err := db.Query(query)
 	if err != nil {
@@ -41,11 +41,25 @@ func GetAvailableTimeslots(db *sql.DB) ([]Timeslot, error) {
 	defer rows.Close()
 
 	var timeslots []Timeslot
+
+	// Load the Singapore time zone
+	location, err := time.LoadLocation("Asia/Singapore")
+	if err != nil {
+		return nil, fmt.Errorf("Error loading Singapore timezone: %v", err)
+	}
+
+	// Loop through rows and convert times to Singapore Time
 	for rows.Next() {
 		var timeslot Timeslot
 		if err := rows.Scan(&timeslot.TimeslotID, &timeslot.StartTime, &timeslot.EndTime); err != nil {
 			return nil, fmt.Errorf("Error scanning timeslot: %v", err)
 		}
+
+		// Convert StartTime and EndTime to Singapore Time (SGT)
+		timeslot.StartTime = timeslot.StartTime.In(location)
+		timeslot.EndTime = timeslot.EndTime.In(location)
+
+		// Add the timeslot to the list
 		timeslots = append(timeslots, timeslot)
 	}
 
@@ -53,7 +67,7 @@ func GetAvailableTimeslots(db *sql.DB) ([]Timeslot, error) {
 }
 
 // CreateAppointment creates a new appointment
-func CreateAppointment(appointment Appointment) error {
+func CreateAppointment(db *sql.DB, appointment Appointment) error {
 	query := "INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID) VALUES (?, ?, ?, ?, ?)"
 	_, err := db.Exec(query, appointment.UserID, appointment.AppointmentDate, appointment.Status, appointment.Priority, appointment.AssessmentResultID)
 	if err != nil {
