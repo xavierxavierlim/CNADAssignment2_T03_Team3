@@ -2,67 +2,90 @@
     <head>
         <title>Assessment History</title>
         <style>
-            body {
-                font-family: Arial, sans-serif;
-                margin: 0;
-                padding: 20px;
-                background-color: #f4f7fc;
-                color: #333;
-            }
-            h1 {
-                text-align: center;
-                margin-bottom: 20px;
-                font-size: 32px;
-                background-color: #005B7F;
-                color: white;
-                padding: 20px;
-                border-radius: 8px;
-            }
-            .filter-container {
-                text-align: center;
-                margin-bottom: 20px;
-            }
-            select {
-                padding: 10px;
-                font-size: 16px;
-                border-radius: 5px;
-                border: 1px solid #ccc;
-            }
-            table {
-                width: 80%;
-                margin: 0 auto;
-                border-collapse: collapse;
-                font-size: 16px;
-                background-color: #fff;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            }
-            th, td {
-                padding: 15px;
-                border: 1px solid #ddd;
-                text-align: left;
-                transition: background-color 0.3s;
-            }
-            th {
-                background-color: #004494;
-                color: white;
-                font-weight: bold;
-            }
-            td {
-                background-color: #f9f9f9;
-            }
-            tr:nth-child(even) td {
-                background-color: #f4f4f4;
-            }
-            tr:hover td {
-                background-color: #e0f7fa;
-            }
-            .empty-state {
-                text-align: center;
-                font-size: 20px;
-                color: #777;
-                padding: 20px;
-                font-style: italic;
-            }
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4; /* Light gray background */
+            margin: 0;
+            color: #333; /* Dark text for readability */
+        }
+
+        header {
+            background-color: rgb(39, 69, 104); /* Professional blue color */
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        nav a {
+            color: white;
+            margin: 0 10px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 20px;
+            color: #007bff;
+        }
+        
+        .filter-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        select {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        table {
+            width: 80%;
+            margin: 0 auto;
+            border-collapse: collapse;
+            font-size: 16px;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        th, td {
+            padding: 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+            transition: background-color 0.3s;
+        }
+        th {
+            background-color: #004494;
+            color: white;
+            font-weight: bold;
+        }
+        td {
+            background-color: #f9f9f9;
+        }
+        tr:nth-child(even) td {
+            background-color: #f4f4f4;
+        }
+        tr:hover td {
+            background-color: #e0f7fa;
+        }
+        .empty-state {
+            text-align: center;
+            font-size: 20px;
+            color: #777;
+            padding: 20px;
+            font-style: italic;
+        }
         </style>
         <script>
             function filterTable() {
@@ -81,6 +104,17 @@
         </script>
     </head>
     <body>
+        <header>
+            <h1 style="color:white">ElderCare</h1>
+            <nav>
+                <a href="/home">Home</a>
+                <a href="/profile">Profile</a>
+                <a href="/assessment">Assessment</a>
+                <a href="/assessmenthistory">Assessment History</a>
+                <a href="/logout">Logout</a>
+            </nav>
+        </header>
+
         <h1>Assessment Results History</h1>
 
         <div class="filter-container">

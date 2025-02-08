@@ -153,19 +153,19 @@ func AssessmentResultHandler(w http.ResponseWriter, r *http.Request, db *sql.DB)
 		// Set the low score message cookie (if applicable)
 		if averageScore > 0 && averageScore < 4 {
 			http.SetCookie(w, &http.Cookie{
-				Name:     "lowScoreMessage",
+				Name:     "message",
 				Value:    "Based on your most recent assessment, please consider seeking further assessment at a nearby clinic.",
 				Path:     "/",
 				Expires:  time.Time{}.AddDate(1000, 0, 0), // Expires 1000 years from now (basically forever)
 				HttpOnly: true,
 			})
-		} else {
+		} else if averageScore > 4 {
 			// Delete the lowScoreMessage cookie by setting an expired date
 			http.SetCookie(w, &http.Cookie{
-				Name:     "lowScoreMessage",
-				Value:    "",
+				Name:     "message",
+				Value:    "Based on your most recent assessment, you are doing well physically! Keep it up! :)",
 				Path:     "/",
-				Expires:  time.Now().Add(-1 * time.Hour), // Expired immediately
+				Expires:  time.Time{}.AddDate(1000, 0, 0), // Expires 1000 years from now (basically forever)
 				HttpOnly: true,
 			})
 		}
