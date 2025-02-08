@@ -12,7 +12,7 @@ CREATE TABLE User (
     ContactNo VARCHAR(15) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     verification_token VARCHAR(255),
-    is_verified BOOLEAN DEFAULT FALSE
+    is_verified BOOLEAN DEFAULT FALSE,
     reset_token VARCHAR(255)
 );
 
@@ -24,10 +24,12 @@ CREATE TABLE Assessment (
 );
 
 -- Insert predefined assessments
-INSERT INTO Assessment (Description, Type) VALUES 
-('Raise your knee slightly and rate the easiness from 1 to 10', 'Mobility'),
-('Do a squat from a standing position and rate the easiness from 1 to 10', 'Strength'),
-('Balance on one leg and rate the easiness from 1 to 10', 'Balance');
+INSERT INTO Assessment (Description, Type) VALUES ('Sit in a chair and stand up without using your hands', 'Mobility');
+INSERT INTO Assessment (Description, Type) VALUES ('Lift one foot and rotate your ankle in circles', 'Mobility');
+INSERT INTO Assessment (Description, Type) VALUES ('Lift one leg 45 degrees to the side while holding onto a chair for support', 'Balance');
+INSERT INTO Assessment (Description, Type) VALUES ('Walk slowly backward in a straight line', 'Balance');
+INSERT INTO Assessment (Description, Type) VALUES ('Push against a wall while keeping your body straight', 'Strength');
+INSERT INTO Assessment (Description, Type) VALUES ('Step onto a low platform or stair with one leg and step back down 5 times', 'Strength');
 
 -- Assessment Result Table (Linking Users & Assessments)
 CREATE TABLE AssessmentResult (
@@ -63,11 +65,6 @@ CREATE TABLE Appointment (
 );
 */
 
-   
-UPDATE User
-SET verification_token = NULL, is_verified = 1
-WHERE id = 1;
-
 -- Appointment 1 for UserID = 3 (Scheduled)
 INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID)
 VALUES
@@ -92,8 +89,6 @@ VALUES
 (1, '2025-03-01 15:00:00', 'Scheduled', 'Urgent', NULL, 4); -- Links to Timeslot 4
 
 SELECT AppointmentID, UserID, AppointmentDate, Status, Priority, AssessmentResultID FROM Appointment WHERE UserID = 3;
-
-
 
 -- Select data for validation
 SELECT * FROM User;

@@ -144,6 +144,10 @@
     <div class="welcome">
         <h2>Welcome, {{.Username}}!</h2>
         <p>Your friendly self-assessment platform.</p>
+
+        {{if and (gt .AverageScore 0) (lt .AverageScore 4)}}
+        <p><b>{{.LowScoreMessage}}</b></p>
+        {{end}}
     </div>
 
     <!-- Dashboard Content -->

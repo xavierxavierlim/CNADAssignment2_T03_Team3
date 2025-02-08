@@ -14,6 +14,7 @@ import (
 	"net/smtp"
 	"net/url"
 	"regexp"
+	"strconv"
 	"time"
 )
 
@@ -385,6 +386,32 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Retrieve the "averageScore" cookie
+	averageScoreCookie, err := r.Cookie("averageScore")
+	var averageScore float64
+	if err != nil {
+		averageScore = 0.0 // Default value when user has not taken any assessments
+	} else {
+		averageScore, err = strconv.ParseFloat(averageScoreCookie.Value, 64)
+		if err != nil {
+			log.Printf("Error parsing averageScore cookie: %v", err)
+			averageScore = 0.0
+		}
+	}
+
+	// Retrieve the "lowScoreMessage" cookie
+	lowScoreMessageCookie, err := r.Cookie("lowScoreMessage")
+	var lowScoreMessage string
+	if err != nil {
+		lowScoreMessage = "" // Default to an empty message if not set
+	} else {
+		lowScoreMessage = lowScoreMessageCookie.Value
+	}
+
+	// Debugging: Log the retrieved values
+	log.Printf("Retrieved Average Score: %v", averageScore)
+	log.Printf("Retrieved Low Score Message: %v", lowScoreMessage)
+
 	tmpl, err := template.ParseFiles("view/home.html")
 	if err != nil {
 		log.Printf("Template parsing error: %v\n", err)
@@ -393,9 +420,13 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	tmpl.Execute(w, struct {
-		Username string
+		Username        string
+		AverageScore    int // Convert float64 to int
+		LowScoreMessage string
 	}{
-		Username: username,
+		Username:        username,
+		AverageScore:    int(averageScore), // Convert to int
+		LowScoreMessage: lowScoreMessage,
 	})
 }
 

@@ -65,6 +65,7 @@ func main() {
 
 // setupMainGatewayHandlers initializes the main gateway endpoints
 func setupMainGatewayHandlers(db *sql.DB) http.Handler {
+	// User Service
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		controller.IndexHandler(w, r)
@@ -102,6 +103,19 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/logout", func(w http.ResponseWriter, r *http.Request) {
 		controller.LogoutHandler(w, r)
 	})
+
+	// Assessment Service
+	mux.HandleFunc("/assessment", func(w http.ResponseWriter, r *http.Request) {
+		controller.AssessmentHandler(w, r, db)
+	})
+	mux.HandleFunc("/assessmentresult", func(w http.ResponseWriter, r *http.Request) {
+		controller.AssessmentResultHandler(w, r, db)
+	})
+	mux.HandleFunc("/assessmenthistory", func(w http.ResponseWriter, r *http.Request) {
+		controller.AssessmentResultsHistoryHandler(w, r, db)
+	})
+
+	// Appointment Service
 	mux.HandleFunc("/view_appointments", func(w http.ResponseWriter, r *http.Request) {
 		controller.ViewAppointments(w, r, db)
 	})
