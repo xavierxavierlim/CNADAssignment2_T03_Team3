@@ -739,7 +739,55 @@ func ResetPasswordHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 			return
 		}
 
-		fmt.Fprintln(w, "Password has been successfully reset.")
+		// Render success page
+		tmpl, err := template.ParseFiles("view/resetPasswordSuccess.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, nil)
+	}
+}
+
+// resend verification token
+func ResendVerificationHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	email := r.FormValue("email")
+
+	// Get user details by email
+	userID, isVerified, err := model.GetUserByEmail(db, email)
+	if err != nil {
+		http.Error(w, "User not found", http.StatusNotFound)
+		return
+	}
+	if isVerified {
+		http.Error(w, "User already verified", http.StatusBadRequest)
+		return
+	}
+
+	// Generate new token
+	newToken := generateVerificationToken()
+
+	// Update the verification token
+	err = model.UpdateVerificationToken(db, userID, newToken)
+	if err != nil {
+		http.Error(w, "Failed to update token", http.StatusInternalServerError)
+		return
+	}
+
+	sendVerificationEmail(email, newToken)
+	fmt.Fprintln(w, "New verification email sent.")
+}
+func ResetPasswordSuccessHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		tmpl, err := template.ParseFiles("view/resetPasswordSuccess.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, nil)
+		return
 	}
 }
 
