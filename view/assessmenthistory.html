@@ -5,19 +5,32 @@
             body {
                 font-family: Arial, sans-serif;
                 margin: 0;
-                padding: 0;
+                padding: 20px;
                 background-color: #f4f7fc;
                 color: #333;
             }
             h1 {
                 text-align: center;
-                margin-top: 40px;
+                margin-bottom: 20px;
                 font-size: 32px;
-                color: #333;
+                background-color: #005B7F;
+                color: white;
+                padding: 20px;
+                border-radius: 8px;
+            }
+            .filter-container {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+            select {
+                padding: 10px;
+                font-size: 16px;
+                border-radius: 5px;
+                border: 1px solid #ccc;
             }
             table {
                 width: 80%;
-                margin: 40px auto;
+                margin: 0 auto;
                 border-collapse: collapse;
                 font-size: 16px;
                 background-color: #fff;
@@ -30,15 +43,12 @@
                 transition: background-color 0.3s;
             }
             th {
-                background-color: #004494; /* Updated header background color */
+                background-color: #004494;
                 color: white;
                 font-weight: bold;
             }
             td {
                 background-color: #f9f9f9;
-            }
-            td:hover {
-                background-color: #f1f1f1;
             }
             tr:nth-child(even) td {
                 background-color: #f4f4f4;
@@ -53,24 +63,42 @@
                 padding: 20px;
                 font-style: italic;
             }
-            .table-container {
-                padding: 20px;
-                border-radius: 10px;
-                background-color: #fff;
-                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-                margin-bottom: 40px;
-            }
         </style>
+        <script>
+            function filterTable() {
+                var filter = document.getElementById("typeFilter").value.toLowerCase();
+                var rows = document.querySelectorAll("#assessmentTable tbody tr");
+
+                rows.forEach(row => {
+                    var type = row.cells[0].textContent.toLowerCase();
+                    if (filter === "all" || type === filter) {
+                        row.style.display = "";
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+            }
+        </script>
     </head>
     <body>
         <h1>Assessment Results History</h1>
+
+        <div class="filter-container">
+            <label for="typeFilter">Filter by Type:</label>
+            <select id="typeFilter" onchange="filterTable()">
+                <option value="all">All</option>
+                <option value="balance">Balance</option>
+                <option value="mobility">Mobility</option>
+                <option value="strength">Strength</option>
+            </select>
+        </div>
+
         <div class="table-container">
-            {{if .AssessmentResults}}
-            <table>
+            <table id="assessmentTable">
                 <thead>
                     <tr>
-                        <th>Description</th>
                         <th>Type</th>
+                        <th>Description</th>
                         <th>Rating</th>
                         <th>Date Added</th>
                     </tr>
@@ -86,9 +114,6 @@
                     {{end}}
                 </tbody>
             </table>
-            {{else}}
-                <p class="empty-state">No assessment results available.</p>
-            {{end}}
         </div>
     </body>
 </html>
