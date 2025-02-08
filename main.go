@@ -72,6 +72,12 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
 		controller.LoginHandler(w, r, db)
 	})
+	mux.HandleFunc("/registerSuccess", func(w http.ResponseWriter, r *http.Request) {
+		controller.RegisterSuccessHandler(w, r)
+	})
+	mux.HandleFunc("/forgotPasswordSuccess", func(w http.ResponseWriter, r *http.Request) {
+		controller.ForgotPasswordSuccessHandler(w, r)
+	})
 	mux.HandleFunc("/home", func(w http.ResponseWriter, r *http.Request) {
 		controller.HomeHandler(w, r)
 	})
@@ -81,9 +87,7 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/verify", func(w http.ResponseWriter, r *http.Request) {
 		controller.VerifyHandler(w, r, db)
 	})
-	mux.HandleFunc("/resend-verification", func(w http.ResponseWriter, r *http.Request) {
-		controller.ResendVerificationHandler(w, r, db)
-	})
+
 	mux.HandleFunc("/forgotPassword", func(w http.ResponseWriter, r *http.Request) {
 		controller.ForgotPasswordHandler(w, r, db)
 	})

@@ -7,17 +7,17 @@
     <style>
         body {
             font-family: 'Arial', sans-serif;
-            background-color: #f8f8f8; /* Light gray background for better contrast */
+            background-color: #f8f8f8;
             margin: 0;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
-            color: #333; /* Dark text for high contrast */
+            color: #333;
         }
 
         .container {
-            background-color: #ffffff; /* White background for the form */
+            background-color: #ffffff;
             padding: 40px;
             border-radius: 12px;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
@@ -27,15 +27,15 @@
         }
 
         h1 {
-            color: #000000; /* Black color for the heading */
-            font-size: 40px; /* Larger font size for readability */
+            color: #000000;
+            font-size: 40px;
             margin-bottom: 30px;
             font-weight: bold;
         }
 
         .error {
             color: red;
-            font-size: 18px; /* Larger font size for error messages */
+            font-size: 18px;
             margin-bottom: 25px;
         }
 
@@ -47,28 +47,55 @@
 
         input {
             padding: 18px;
-            font-size: 20px; /* Increased font size for easier reading */
+            font-size: 20px;
             border: 2px solid #ddd;
             border-radius: 8px;
             width: 100%;
             box-sizing: border-box;
-            background-color: #f2f2f2; /* Light gray for inputs */
+            background-color: #f2f2f2;
             transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
         input:focus {
-            border-color: #0056b3; /* Blue border for focus */
-            background-color: #ffffff; /* White background when focused */
-            box-shadow: 0 0 8px rgba(0, 86, 179, 0.6); /* Clear blue outline */
+            border-color: #0056b3;
+            background-color: #ffffff;
+            box-shadow: 0 0 8px rgba(0, 86, 179, 0.6);
             outline: none;
         }
 
+        /* Password field with eye icon */
+        .password-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-container input {
+            padding-right: 50px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            cursor: pointer;
+        }
+
+        /* SVG Eye Animation */
+        #eyeIcon {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .eye-closed {
+            transform: scale(0.8);
+            opacity: 0.6;
+        }
+
         button {
-            background-color: #0056b3; /* Strong blue for the button */
+            background-color: #0056b3;
             color: white;
             border: none;
             padding: 18px;
-            font-size: 20px; /* Larger button text */
+            font-size: 20px;
             border-radius: 8px;
             cursor: pointer;
             transition: background-color 0.3s ease;
@@ -76,7 +103,7 @@
         }
 
         button:hover {
-            background-color: #003e7d; /* Darker blue for hover effect */
+            background-color: #003e7d;
         }
 
         .links {
@@ -101,24 +128,24 @@
         }
 
         .secondary-button:hover {
-            background-color: #003e7d; /* Darker blue on hover */
+            background-color: #003e7d;
         }
 
         .sign-in-link {
             text-decoration: underline;
             color: #0056b3;
-            font-size: 18px; /* Increased font size for the link */
+            font-size: 18px;
             cursor: pointer;
             transition: color 0.3s ease;
         }
 
         .sign-in-link:hover {
-            color: #003e7d; /* Darker blue for hover effect */
+            color: #003e7d;
         }
 
-        /* Accessibility: Add a gold outline for focus */
+        /* Accessibility: Gold outline for focus */
         input:focus, button:focus {
-            outline: 3px solid #ffbf00; /* High contrast outline for focus */
+            outline: 3px solid #ffbf00;
         }
     </style>
 </head>
@@ -126,7 +153,6 @@
     <div class="container">
         <h1>Register</h1>
 
-        <!-- Display error message if there is one -->
         {{if .ErrorMessage}}
         <div class="error">{{.ErrorMessage}}</div>
         {{end}}
@@ -136,7 +162,19 @@
             <input type="email" name="email" placeholder="Email" required>
             <input type="date" name="dob" placeholder="Date of Birth" required>
             <input type="tel" name="contact" placeholder="Contact Number" required>
-            <input type="password" name="password" placeholder="Password" required>
+
+            <!-- Password Field with Eye Toggle -->
+            <div class="password-container">
+                <input type="password" id="password" name="password" placeholder="Password" required>
+                <span class="password-toggle" onclick="togglePassword()">
+                    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" 
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle id="eyePupil" cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </span>
+            </div>
+
             <button type="submit">Register</button>
         </form>
 
@@ -145,5 +183,23 @@
             <a href="/login" class="sign-in-link">Already have an account? Sign in</a>
         </div>
     </div>
+
+    <script>
+        function togglePassword() {
+            var passwordInput = document.getElementById("password");
+            var eyeIcon = document.getElementById("eyeIcon");
+            var eyePupil = document.getElementById("eyePupil");
+
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";  // Show password
+                eyeIcon.classList.add("eye-closed");
+                eyePupil.setAttribute("r", "0");  // Hide pupil effect
+            } else {
+                passwordInput.type = "password"; // Hide password
+                eyeIcon.classList.remove("eye-closed");
+                eyePupil.setAttribute("r", "3");  // Show pupil again
+            }
+        }
+    </script>
 </body>
 </html>

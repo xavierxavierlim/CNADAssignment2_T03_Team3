@@ -122,6 +122,34 @@
             bottom: 0;
             width: 100%;
         }
+/* Translation Section */
+#translate-container {
+    text-align: center;
+    background-color: #ffffff; /* Light background for better contrast */
+    padding: 15px;
+    margin: 10px auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: fit-content; /* Adjust width based on content */
+}
+
+/* Label for Language Selection */
+#translate-container p {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+/* Make the dropdown larger */
+.goog-te-gadget select {
+    font-size: 16px !important;
+    padding: 8px !important;
+    border-radius: 5px !important;
+    background: white !important;
+    color: black !important;
+    border: 1px solid #ccc !important;
+}
 
     </style>
 </head>
@@ -138,6 +166,7 @@
             <a href="/assessment">Assessment</a>
             <a href="/assessmenthistory">Assessment History</a>
         </nav>
+
     </header>
 
     <!-- Welcome Section -->
@@ -145,7 +174,11 @@
         <h2>Welcome, {{.Username}}!</h2>
         <p>Your friendly self-assessment platform.</p>
     </div>
-
+<!-- Google Translate Section (Moved for Visibility) -->
+<div id="translate-container">
+    <p>Select Language:</p>
+    <div id="google_translate_element"></div>
+</div>
     <!-- Dashboard Content -->
     <div class="dashboard">
         <h3>Dashboard</h3>
@@ -185,5 +218,12 @@
     <footer>
         &copy; 2024 ElderCare. All rights reserved.
     </footer>
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({pageLanguage: 'en'}, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    
 </body>
 </html>

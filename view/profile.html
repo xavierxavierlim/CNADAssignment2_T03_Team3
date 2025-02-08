@@ -142,12 +142,22 @@
             bottom: 0;
             width: 100%;
         }
+        /* Eye Animation */
+#eyeIcon {
+    transition: transform 0.3s ease-in-out;
+}
+
+.eye-closed {
+    transform: scale(0.8);
+    opacity: 0.6;
+}
+
     </style>
 </head>
 <body>
     <!-- Header with Navigation -->
     <header>
-        <h1>Better Call Volt - Profile</h1>
+        <h1>ElderCare - Profile</h1>
         <nav>
             <a href="/home">Home</a>
             <a href="/vehicles">Vehicles</a>
@@ -181,12 +191,19 @@
             <input type="date" id="dob" name="dob" value="{{.DateOfBirth}}" required>
 
             <label for="password">New Password (optional)</label>
-<div style="position: relative; display: flex; align-items: center;">
-    <input type="password" id="password" name="password" placeholder="Enter new password (optional)" style="width: 100%; padding-right: 40px;">
-    <span onclick="togglePassword()" style="position: absolute; right: 10px; cursor: pointer;">
-        👁️
-    </span>
-</div>
+            <div style="position: relative; display: flex; align-items: center;">
+                <input type="password" id="password" name="password" placeholder="Enter new password (optional)" 
+                       style="width: 100%; padding-right: 40px;">
+            
+                <!-- Eye Icon -->
+                <span id="togglePassword" onclick="togglePassword()" style="position: absolute; right: 10px; cursor: pointer;">
+                    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" 
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle id="eyePupil" cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </span>
+            </div>
 
             <button type="submit">Save Changes</button>
         </form>
@@ -205,12 +222,20 @@
     <script>
         function togglePassword() {
             var passwordInput = document.getElementById("password");
+            var eyeIcon = document.getElementById("eyeIcon");
+            var eyePupil = document.getElementById("eyePupil");
+    
             if (passwordInput.type === "password") {
                 passwordInput.type = "text";  // Show password
+                eyeIcon.classList.add("eye-closed");
+                eyePupil.setAttribute("r", "0");  // Hide the pupil for effect
             } else {
                 passwordInput.type = "password"; // Hide password
+                eyeIcon.classList.remove("eye-closed");
+                eyePupil.setAttribute("r", "3");  // Show the pupil again
             }
         }
-        </script>
+    </script>
+    
 </body>
 </html>

@@ -58,7 +58,7 @@ func generateVerificationToken() string {
 }
 
 // Send the verification email
-func sendVerificationEmail(email, token string) {
+func sendVerificationEmail(email, token string) error {
 	log.Printf("Simulating email sending to %s with token: %s\n", email, token)
 	// Generate the verification link
 	link := fmt.Sprintf("http://localhost:8080/verify?token=%s", token)
@@ -86,9 +86,11 @@ func sendVerificationEmail(email, token string) {
 
 	if err != nil {
 		log.Printf("Error sending email: %v\n", err)
-	} else {
-		log.Printf("Sent email to %s with verification link: %s\n", email, link)
+		return err
 	}
+
+	log.Printf("Sent email to %s with verification link: %s\n", email, link)
+	return nil
 }
 
 // Send password reset email
@@ -151,35 +153,6 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	}{Message: "Your email has been successfully verified! You can now log in."})
 }
 
-// resend verification token
-func ResendVerificationHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	email := r.FormValue("email")
-
-	// Get user details by email
-	userID, isVerified, err := model.GetUserByEmail(db, email)
-	if err != nil {
-		http.Error(w, "User not found", http.StatusNotFound)
-		return
-	}
-	if isVerified {
-		http.Error(w, "User already verified", http.StatusBadRequest)
-		return
-	}
-
-	// Generate new token
-	newToken := generateVerificationToken()
-
-	// Update the verification token
-	err = model.UpdateVerificationToken(db, userID, newToken)
-	if err != nil {
-		http.Error(w, "Failed to update token", http.StatusInternalServerError)
-		return
-	}
-
-	sendVerificationEmail(email, newToken)
-	fmt.Fprintln(w, "New verification email sent.")
-}
-
 // validate email address when user registers
 func isValidEmail(email string) bool {
 	re := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
@@ -237,8 +210,16 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 				return
 			}
 			sendVerificationEmail(email, newToken)
-			fmt.Fprintln(w, "Verification email resent.")
+			// Render success page
+			tmpl, err := template.ParseFiles("view/registerSuccess.html")
+			if err != nil {
+				log.Printf("Template parsing error: %v\n", err)
+				http.Error(w, "Internal server error.", http.StatusInternalServerError)
+				return
+			}
+			tmpl.Execute(w, nil)
 			return
+
 		}
 
 		// Check if username is taken
@@ -296,7 +277,40 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		}
 
 		sendVerificationEmail(email, token)
-		fmt.Fprintln(w, "Registration successful! Please check your email to verify your account.")
+		// Send verification email and check for errors
+		if sendVerificationEmail(email, token) != nil {
+			// Render email error page
+			tmpl, err := template.ParseFiles("view/emailError.html")
+			if err != nil {
+				log.Printf("Template parsing error: %v\n", err)
+				http.Error(w, "Internal server error.", http.StatusInternalServerError)
+				return
+			}
+			tmpl.Execute(w, nil)
+			return
+		}
+		// Render success page
+		tmpl, err := template.ParseFiles("view/registerSuccess.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, nil)
+	}
+}
+
+// render  register success page
+func RegisterSuccessHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		tmpl, err := template.ParseFiles("view/registerSuccess.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, nil)
+		return
 	}
 }
 
@@ -496,27 +510,26 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 
 		// Validate email
 		if !isValidEmail(newEmail) {
-			tmpl, _ := template.ParseFiles("view/profile.html")
-			tmpl.Execute(w, ProfileData{
-				Username:     newUsername,
-				Email:        newEmail,
-				DateOfBirth:  newDOB,
-				ContactNo:    newContactNo,
-				ErrorMessage: "Invalid email address.",
-			})
+			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "Invalid email address.")
 			return
 		}
 
 		// Validate password if changed
 		if newPassword != "" && !isValidPassword(newPassword) {
-			tmpl, _ := template.ParseFiles("view/profile.html")
-			tmpl.Execute(w, ProfileData{
-				Username:     username,
-				Email:        newEmail,
-				DateOfBirth:  newDOB,
-				ContactNo:    newContactNo,
-				ErrorMessage: "New password must be at least 8 characters long.",
-			})
+			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "New password must be at least 8 characters long.")
+			return
+		}
+		// Get the current hashed password from the database
+		oldHashedPassword, err := model.GetCurrentHashedPasswordByName(db, username)
+		if err != nil {
+			log.Printf("Fetching password for user ID: %s", username)
+			http.Error(w, "Failed to retrieve current password", http.StatusInternalServerError)
+			return
+		}
+		hashedPassword := hashPassword(newPassword)
+		// Compare old and new hashed passwords
+		if hashedPassword == oldHashedPassword {
+			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "New password cannot be the same as the old password")
 			return
 		}
 		// Check if new username is already taken
@@ -528,33 +541,18 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 				return
 			}
 			if taken {
-				tmpl, _ := template.ParseFiles("view/profile.html")
-				tmpl.Execute(w, ProfileData{
-					Username:     username,
-					Email:        newEmail,
-					ContactNo:    newContactNo,
-					ErrorMessage: "Username already taken.",
-					Message:      "",
-				})
+				renderProfileError(w, username, newEmail, newDOB, newContactNo, "Username already taken.")
 				return
 			}
 		}
 
-		// Parse Date of Birth string into time.Time format
+		// Parse Date of Birth
 		parsedDOB, err := time.Parse("2006-01-02", newDOB)
 		if err != nil {
 			log.Println("Error parsing date of birth:", err)
-			tmpl, _ := template.ParseFiles("view/profile.html")
-			tmpl.Execute(w, ProfileData{
-				Username:     username,
-				Email:        newEmail,
-				DateOfBirth:  newDOB,
-				ContactNo:    newContactNo,
-				ErrorMessage: "Invalid date format.",
-			})
+			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "Invalid date format.")
 			return
 		}
-
 		// Update user in the database
 		err = model.UpdateUser(db, username, newUsername, newEmail, newPassword, parsedDOB, newContactNo)
 		if err != nil {
@@ -612,7 +610,26 @@ func ForgotPasswordHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 
 		// Send reset password email
 		sendResetPasswordEmail(email, resetToken)
-		fmt.Fprintln(w, "Password reset email sent.")
+		// Render success page
+		tmpl, err := template.ParseFiles("view/forgotPasswordSuccess.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, nil)
+	}
+}
+func ForgotPasswordSuccessHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		tmpl, err := template.ParseFiles("view/forgotPasswordSuccess.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, nil)
+		return
 	}
 }
 
@@ -649,13 +666,40 @@ func ResetPasswordHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 			http.Error(w, "Internal server error.", http.StatusInternalServerError)
 			return
 		}
-		tmpl.Execute(w, struct{ Token string }{Token: token})
+		tmpl.Execute(w, struct {
+			Token        string
+			ErrorMessage string
+		}{Token: token, ErrorMessage: ""})
 		return
 	}
-
+	//if user updates password
 	if r.Method == http.MethodPost {
 		newPassword := r.FormValue("new-password")
+		confirmPassword := r.FormValue("confirm-password")
+		//validate new password with confirm password
+		if newPassword != confirmPassword {
+			renderResetPasswordError(w, token, "Passwords do not match")
+			return
+		}
+		//validate password length
+		if newPassword != "" && !isValidPassword(newPassword) {
+			renderResetPasswordError(w, token, "Password must be at least 8 characters long")
+			return
+		}
+		// Get the current hashed password from the database
+		oldHashedPassword, err := model.GetCurrentHashedPassword(db, userID)
+		if err != nil {
+			log.Printf("Fetching password for user ID: %d", userID)
+			http.Error(w, "Failed to retrieve current password", http.StatusInternalServerError)
+			return
+		}
+
 		hashedPassword := hashPassword(newPassword)
+		// Compare old and new hashed passwords
+		if hashedPassword == oldHashedPassword {
+			renderResetPasswordError(w, token, "New password cannot be the same as the old password")
+			return
+		}
 
 		// Update password in database
 		err = model.ResetPassword(db, userID, hashedPassword)
@@ -668,4 +712,31 @@ func ResetPasswordHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	}
 }
 
-// jesiah ended
+// Helper function to render error messages with token
+func renderResetPasswordError(w http.ResponseWriter, token, message string) {
+	tmpl, err := template.ParseFiles("view/resetPassword.html")
+	if err != nil {
+		log.Printf("Template parsing error: %v\n", err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	// Pass both ErrorMessage and Token
+	tmpl.Execute(w, struct {
+		Token        string
+		ErrorMessage string
+	}{
+		Token:        token,
+		ErrorMessage: message,
+	})
+}
+func renderProfileError(w http.ResponseWriter, username, email, dob, contactNo, errorMessage string) {
+	tmpl, _ := template.ParseFiles("view/profile.html")
+	tmpl.Execute(w, ProfileData{
+		Username:     username,
+		Email:        email,
+		DateOfBirth:  dob,
+		ContactNo:    contactNo,
+		ErrorMessage: errorMessage,
+	})
+}

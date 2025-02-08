@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log"
 	"time"
 )
 
@@ -209,6 +210,34 @@ func GetUserIDByResetToken(db *sql.DB, token string) (int, error) {
 func ResetPassword(db *sql.DB, userID int, hashedPassword string) error {
 	_, err := db.Exec("UPDATE User SET password_hash = ?, reset_token = NULL WHERE id = ?", hashedPassword, userID)
 	return err
+}
+
+// get current hashed password by userID
+func GetCurrentHashedPassword(db *sql.DB, userID int) (string, error) {
+	var hashedPassword string
+	query := "SELECT password_hash FROM User WHERE id = ?"
+
+	err := db.QueryRow(query, userID).Scan(&hashedPassword)
+	if err != nil {
+		log.Printf("Error fetching hashed password for user %d: %v", userID, err)
+		return "", err
+	}
+
+	return hashedPassword, nil
+}
+
+// get current hashed password by username
+func GetCurrentHashedPasswordByName(db *sql.DB, username string) (string, error) {
+	var hashedPassword string
+	query := "SELECT password_hash FROM User WHERE username = ?"
+
+	err := db.QueryRow(query, username).Scan(&hashedPassword)
+	if err != nil {
+		log.Printf("Error fetching hashed password for user %d: %v", username, err)
+		return "", err
+	}
+
+	return hashedPassword, nil
 }
 
 // GetUserIDByEmail retrieves a user ID by email.
