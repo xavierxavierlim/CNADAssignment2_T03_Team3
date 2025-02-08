@@ -63,7 +63,15 @@ CREATE TABLE Appointment (
     FOREIGN KEY (AssessmentResultID) REFERENCES AssessmentResult(AssessmentResultID) ON DELETE SET NULL,
     FOREIGN KEY (TimeslotID) REFERENCES Timeslot(TimeslotID) ON DELETE SET NULL -- Link to Timeslot Table
 );
-*/
+
+CREATE TABLE clinics (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    address VARCHAR(255) NOT NULL,
+    latitude DECIMAL(10, 7) NOT NULL,
+    longitude DECIMAL(10, 7) NOT NULL,
+    contact_no VARCHAR(20)
+);
 
 -- Appointment 1 for UserID = 3 (Scheduled)
 INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID)
@@ -90,9 +98,25 @@ VALUES
 
 SELECT AppointmentID, UserID, AppointmentDate, Status, Priority, AssessmentResultID FROM Appointment WHERE UserID = 3;
 
+-- Insert sample data
+INSERT INTO clinics (name, address, latitude, longitude, contact_no)
+VALUES 
+('HealthCare Clinic', '123 Wellness St, Singapore', 1.3521, 103.8198, '+65 6123 4567'),
+('FamilyCare Medical', '456 Orchard Rd, Singapore', 1.3042, 103.8318, '+65 6234 5678'),
+('Downtown Dental', '789 Marina Bay, Singapore', 1.2803, 103.8516, '+65 6345 6789'),
+('GoodLife Clinic', '101 Bukit Timah, Singapore', 1.3294, 103.8021, '+65 6456 7890'),
+('Elite Eye Center', '202 Vision Ave, Singapore', 1.3223, 103.8475, '+65 6567 8901');
+*/
+
+
+
+
 -- Select data for validation
 SELECT * FROM User;
 SELECT * FROM Assessment;
 SELECT * FROM AssessmentResult;
 SELECT * FROM Appointment;
+SELECT * FROM clinics;
+
+
 
