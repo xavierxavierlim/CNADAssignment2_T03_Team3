@@ -413,18 +413,18 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Retrieve the "lowScoreMessage" cookie
-	lowScoreMessageCookie, err := r.Cookie("lowScoreMessage")
-	var lowScoreMessage string
+	// Retrieve the "Message" cookie
+	messageCookie, err := r.Cookie("message")
+	var message string
 	if err != nil {
-		lowScoreMessage = "" // Default to an empty message if not set
+		message = "" // Default to an empty message if not set
 	} else {
-		lowScoreMessage = lowScoreMessageCookie.Value
+		message = messageCookie.Value
 	}
 
 	// Debugging: Log the retrieved values
 	log.Printf("Retrieved Average Score: %v", averageScore)
-	log.Printf("Retrieved Low Score Message: %v", lowScoreMessage)
+	log.Printf("Retrieved Low Score Message: %v", message)
 
 	tmpl, err := template.ParseFiles("view/home.html")
 	if err != nil {
@@ -434,13 +434,13 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	tmpl.Execute(w, struct {
-		Username        string
-		AverageScore    int // Convert float64 to int
-		LowScoreMessage string
+		Username     string
+		AverageScore int // Convert float64 to int
+		Message      string
 	}{
-		Username:        username,
-		AverageScore:    int(averageScore), // Convert to int
-		LowScoreMessage: lowScoreMessage,
+		Username:     username,
+		AverageScore: int(averageScore), // Convert to int
+		Message:      message,
 	})
 }
 
