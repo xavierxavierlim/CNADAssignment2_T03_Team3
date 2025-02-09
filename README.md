@@ -23,6 +23,8 @@ Key Features:
     - View available appointment time slots 
     - Book appointments 
     - View past appointments
+    - Update appointment details
+    - Delete appointment
 
 - Clinic Service
     - Display the clinics that are the nearest to users
@@ -37,7 +39,7 @@ The User Service is responsible for handling user-related functionalities. It al
 
 The Assessment Service is responsible for delivering a seamless experience by presenting assessment questions to users, one at a time, and collecting their responses. Each question is accompanied by a helpful guide to assist users who may need clarification on how to perform the exercises. The service also processes the responses to identify whether users should seek further evaluation, ensuring that potential vulnerabilities are flagged in a timely manner. Additionally, it securely stores users' assessment history, offering easy access for tracking progress and revisiting past assessments to monitor improvements over time.
 
-The Appointment Service handles appointment scheduling for users. It provides real-time availability of appointment time slots, allowing users to book appointments based on their preferred times. Users can also view their past appointments, making it easier for them to manage and keep track of their healthcare engagements.
+The Appointment Service handles appointment scheduling for users. It provides real-time availability of appointment time slots, allowing users to book appointments based on their preferred times. Users can also view, update, and delete their past appointments, making it easier for them to manage and keep track of their healthcare engagements. This flexibility ensures users have full control over their appointments, helping them stay organized and adjust plans when necessary.
 
 The Clinic Service is responsible for providing users with detailed clinic information. Using the Google API, it displays an interactive map with real-time location tracking, allowing users to easily find clinic locations nearby. The service also integrates with Google Maps to offer step-by-step directions to clinics, ensuring users can easily navigate to their healthcare destinations. Additionally, the service displays the nearest clinics to the user, enhancing accessibility and convenience for users seeking healthcare services.
 
