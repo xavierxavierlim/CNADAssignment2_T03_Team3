@@ -13,7 +13,8 @@ Key Features:
     - Update profile details
 
 - Assessment Service
-    - Display assessment questions
+    - Display assessment questions page by page
+    - Each question has a guide on how to perform the exercise
     - Submit assessment responses
     - Calculate if users should seek further assessment
     - View assessment results history
@@ -24,6 +25,7 @@ Key Features:
     - View past appointments
 
 - Clinic Service
+    - Display the clinics that are the nearest to users
     - Display map with Google API with real-time location tracking
     - Open clinic locations with Google Map
  
@@ -33,11 +35,11 @@ The design of this microservices-based system focuses on achieving modularity, s
 
 The User Service is responsible for handling user-related functionalities. It allows users to register and log in to the platform, ensuring a secure and personalized experience. Once logged in, users can view and update their profile details, enabling them to maintain accurate and up-to-date information. This service ensures smooth management of user accounts, from registration to profile management.
 
-The Assessment Service manages the core functionality of displaying assessment questions to users and collecting their responses. It processes the submitted responses to determine whether users should seek further assessment, ensuring timely identification of vulnerable cases. Additionally, the service stores and provides access to the assessment results history, allowing users to track their progress and revisit previous assessments.
+The Assessment Service is responsible for delivering a seamless experience by presenting assessment questions to users, one at a time, and collecting their responses. Each question is accompanied by a helpful guide to assist users who may need clarification on how to perform the exercises. The service also processes the responses to identify whether users should seek further evaluation, ensuring that potential vulnerabilities are flagged in a timely manner. Additionally, it securely stores users' assessment history, offering easy access for tracking progress and revisiting past assessments to monitor improvements over time.
 
 The Appointment Service handles appointment scheduling for users. It provides real-time availability of appointment time slots, allowing users to book appointments based on their preferred times. Users can also view their past appointments, making it easier for them to manage and keep track of their healthcare engagements.
 
-The Clinic Service is responsible for providing users with detailed clinic information. Using the Google API, it displays an interactive map with real-time location tracking, allowing users to easily find clinic locations nearby. The service also integrates with Google Maps to offer step-by-step directions to clinics, ensuring users can easily navigate to their healthcare destinations.
+The Clinic Service is responsible for providing users with detailed clinic information. Using the Google API, it displays an interactive map with real-time location tracking, allowing users to easily find clinic locations nearby. The service also integrates with Google Maps to offer step-by-step directions to clinics, ensuring users can easily navigate to their healthcare destinations. Additionally, the service displays the nearest clinics to the user, enhancing accessibility and convenience for users seeking healthcare services.
 
 Each service operates independently and runs on a different port number to ensure clear separation and prevent conflicts when handling requests. For instance, the User Service, Assessment Service, Appointment Service, and Clinic Service each run on distinct ports, allowing them to function autonomously while still communicating efficiently through the API Gateway. Running services on different ports avoids port conflicts, ensuring that multiple services can operate on the same host machine or within a containerized environment without interfering with one another. This design also enhances scalability, as each microservice can scale independently by deploying multiple instances on different ports to handle varying loads. Additionally, fault isolation is improved, meaning if one service encounters an issue, such as a crash or high traffic, it does not directly impact the functionality of other services. Furthermore, this approach facilitates load balancing, as multiple instances of a service can be deployed across different ports, allowing traffic to be distributed efficiently.
 
