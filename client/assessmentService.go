@@ -159,6 +159,9 @@ func AssessmentResultHandler(w http.ResponseWriter, r *http.Request, db *sql.DB)
 				Expires:  time.Time{}.AddDate(1000, 0, 0), // Expires 1000 years from now (basically forever)
 				HttpOnly: true,
 			})
+			http.Redirect(w, r, "/avail_timeslots", http.StatusSeeOther)
+			return
+
 		} else if averageScore > 4 {
 			// Delete the lowScoreMessage cookie by setting an expired date
 			http.SetCookie(w, &http.Cookie{

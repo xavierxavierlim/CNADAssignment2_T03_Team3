@@ -123,39 +123,38 @@
             bottom: 0;
             width: 100%;
         }
-/* Translation Section */
-#translate-container {
-    text-align: center;
-    background-color: #ffffff; /* Light background for better contrast */
-    padding: 15px;
-    margin: 10px auto;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    width: fit-content; /* Adjust width based on content */
-}
+        /* Translation Section */
+        #translate-container {
+            text-align: center;
+            background-color: #ffffff; /* Light background for better contrast */
+            padding: 15px;
+            margin: 10px auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: fit-content; /* Adjust width based on content */
+        }
 
-/* Label for Language Selection */
-#translate-container p {
-    font-size: 18px;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 5px;
-}
+        /* Label for Language Selection */
+        #translate-container p {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
 
-/* Make the dropdown larger */
-.goog-te-gadget select {
-    font-size: 16px !important;
-    padding: 8px !important;
-    border-radius: 5px !important;
-    background: white !important;
-    color: black !important;
-    border: 1px solid #ccc !important;
-}
+        /* Make the dropdown larger */
+        .goog-te-gadget select {
+            font-size: 16px !important;
+            padding: 8px !important;
+            border-radius: 5px !important;
+            background: white !important;
+            color: black !important;
+            border: 1px solid #ccc !important;
+        }
 
     </style>
 </head>
 <body>
-    <!-- Header -->
     <!-- Header -->
     <header>
         <h1>ElderCare</h1>
@@ -173,7 +172,7 @@
         <h2>Welcome, {{.Username}}!</h2>
         <p>Your friendly self-assessment platform.</p>
 
-        <p><b>{{.Message}}</b></p>
+        <p><a href="/avail_timeslots"><b>{{.Message}}</b></a></p>
     </div>
     
     <!-- Google Translate Section (Moved for Visibility) -->
