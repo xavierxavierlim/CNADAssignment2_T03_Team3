@@ -157,7 +157,7 @@ func AssessmentResultHandler(w http.ResponseWriter, r *http.Request, db *sql.DB)
 				Path:     "/",
 				HttpOnly: true,
 			})
-			http.Redirect(w, r, "/avail_timeslots", http.StatusSeeOther)
+			http.Redirect(w, r, "http://localhost:8082/avail_timeslots", http.StatusSeeOther)
 			return
 
 		} else if averageScore > 4 {
