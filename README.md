@@ -52,8 +52,14 @@ The centralised database, ElderlyAssssmentDB, ensures consistency across the sys
 
 To set up and run the microservices, follow these steps. Firstly, clone the repository into your local machine from GitHub and ensure that Go and MySQL are installed. Secondly, install the required packages, which are "github.com/go-sql-driver/mysql" for connecting to the database, "github.com/joho/godotenv" for loading the environment variables from the env file and "github.com/gorilla/mux" for routing incoming HTTP requests to the appropriate handler functions based on URL patterns and HTTP methods. Thirdly, update the go.mod file by changing the module name to match the name of the folder containing all the project files. Fourthly, modify the main.go file by updating the controller path to reflect your folder structure. The path should include your folder name, followed by the name of the nested folder, and "client" (e.g., "CNADAssignment2_T03_Team3/client"). Lastly, in the client folder, update the model path in all files to point to your folder name, followed by the nested folder and "server" (e.g., "CNADAssignment2_T03_Team3/server"). Once these modifications are complete, you can execute the main.go file to run the entire application.
 
-
-
+References
+https://www.skimble.com/exercises/1100-lateral-leg-lifts-how-to-do-exercise
+https://www.youtube.com/embed/L3EJ6R5CrOg?si=fZf9gdL84TQHheJN
+https://www.youtube.com/embed/sYAGbGEQMGE?si=MBsiN7va5qR8P17Y
+https://s3assets.skimble.com/assets/5724/skimble-workout-trainer-exercise-lateral-leg-lifts-2_iphone.jpg
+https://www.youtube.com/embed/TLGgc3NBNjY?si=Wj4r6A1ub06ylcib&start=410
+https://www.youtube.com/embed/ZUuYbRgcHmg?si=9Ll3iI85EtpeRDwS
+https://www.youtube.com/embed/WCFCdxzFBa4?si=FAYDFzK10_irFySQ
 
 
 
