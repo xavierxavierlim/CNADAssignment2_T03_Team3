@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Available Time Slots</title>
+    <title>Available Time Slots for Further Assessment</title>
     <style>
         body {
             background-color: #ffffff; /* White background for clarity */
@@ -21,6 +21,31 @@
             color: #003366; /* Blue color for better contrast */
             font-weight: bold;
             margin-bottom: 20px;
+        }
+
+        .clinic-details {
+            background-color: #f1f1f1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .clinic-name {
+            font-size: 30px;
+            color: #003366;
+        }
+
+        .clinic-address {
+            font-size: 22px;
+            color: #555555;
+            margin-top: 5px;
+        }
+
+        .clinic-label {
+            font-size: 26px;
+            color: #003366;
+            font-weight: bold;
+            margin-bottom: 10px;
         }
 
         .timeslot-buttons {
@@ -71,11 +96,35 @@
         input[type="hidden"] {
             display: none;
         }
+
+        .back-button {
+            background-color: #003366; /* Dark blue for the back button */
+            color: #ffffff; /* White text */
+            padding: 15px 30px;
+            font-size: 26px;
+            border: none;
+            cursor: pointer;
+            margin-top: 30px;
+            border-radius: 10px;
+            transition: background-color 0.3s ease;
+            width: 300px; /* Fixed width for the back button */
+        }
+
+        .back-button:hover {
+            background-color: #007bb5; /* Darker blue on hover */
+        }
     </style>
 </head>
 <body>
 
-<h2>Available Time Slots for Your Appointment</h2>
+<h2>Available Time Slots for Further Assessment</h2>
+
+<!-- Display Nearest Clinic label and its details -->
+<div class="clinic-details">
+    <div class="clinic-label">Nearest Clinic:</div>
+    <div class="clinic-name">{{.Clinic.Name}}</div>
+    <div class="clinic-address">{{.Clinic.Address}}</div>
+</div>
 
 <!-- Form to select a timeslot -->
 <form method="POST">
@@ -92,6 +141,11 @@
 
     <!-- Confirm button -->
     <button type="submit">Confirm Appointment</button>
+</form>
+
+<!-- Back to Home Button -->
+<form action="/home">
+    <button type="submit" class="back-button">Back to Home</button>
 </form>
 
 <script>

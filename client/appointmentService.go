@@ -37,8 +37,148 @@ func AvailableTimeslots(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	// Log the valid user_id cookie
 	log.Printf("Valid user_id cookie found: %s", cookie.Value)
 
+	// Retrieve the selected_clinic cookie
+	clinicCookie, err := r.Cookie("selected_clinic")
+	if err != nil || clinicCookie.Value == "" {
+		log.Println("Error retrieving selected_clinic cookie:", err)
+		http.Error(w, "No clinic selected", http.StatusBadRequest)
+		return
+	}
+
+	// Convert the clinicID from the cookie value (string) to an integer
+	clinicID, err := strconv.Atoi(clinicCookie.Value)
+	if err != nil {
+		log.Printf("Error converting selected_clinic cookie to int: %v", err)
+		http.Error(w, "Invalid clinic ID", http.StatusBadRequest)
+		return
+	}
+
+	log.Printf("Retrieved selected clinic ID: %d", clinicID)
+
 	// Fetch available timeslots from the model
-	timeslots, err := model.GetAvailableTimeslots(db)
+	timeslots, err := model.GetTimeslotsByClinicID(db, clinicID)
+	if err != nil {
+		log.Printf("Error retrieving available timeslots: %v", err)
+		http.Error(w, "Error retrieving available timeslots", http.StatusInternalServerError)
+		return
+	}
+
+	// Fetch clinic details based on the clinicID
+	clinicDetails, err := model.GetClinicByID(db, clinicID)
+	if err != nil {
+		log.Printf("Error retrieving clinic details for clinic %d: %v", clinicID, err)
+		http.Error(w, "Error retrieving clinic details", http.StatusInternalServerError)
+		return
+	}
+
+	// Log number of timeslots retrieved
+	log.Printf("Retrieved %d available timeslots", len(timeslots))
+
+	// If the user selects a timeslot, store it in a cookie
+	if r.Method == http.MethodPost {
+		// Log the form submission details
+		log.Println("Form submitted, processing POST request.")
+
+		// Retrieve the selected timeslot ID from the form
+		timeslotID := r.FormValue("timeslot")
+		log.Printf("Received timeslot ID from form: %s", timeslotID)
+
+		// Check if the timeslot ID is empty (in case no timeslot was selected)
+		if timeslotID == "" {
+			http.Error(w, "No timeslot selected", http.StatusBadRequest)
+			log.Printf("Error: No timeslot selected.")
+			return
+		}
+
+		// Log that the timeslot ID was selected successfully
+		log.Printf("User selected timeslot ID: %s", timeslotID)
+
+		// Create a cookie to store the selected timeslot ID
+		cookie := &http.Cookie{
+			Name:     "selected_timeslot", // Name of the cookie
+			Value:    timeslotID,          // Value (selected timeslot ID)
+			Path:     "/",                 // Available for the entire site
+			HttpOnly: false,               // Temporarily make it accessible for debugging
+		}
+
+		// Set the cookie in the response
+		http.SetCookie(w, cookie)
+
+		// Log the cookie set in the response
+		log.Printf("Cookie set: selected_timeslot = %s", timeslotID)
+
+		// Redirect to the confirmation page or another page
+		log.Println("Redirecting to /confirm-appointment.")
+		http.Redirect(w, r, "/confirm-appointment", http.StatusSeeOther)
+		return
+	}
+
+	// Log the rendering of the available timeslots template
+	log.Println("Rendering available timeslots page.")
+
+	// Parse and render the timeslots template
+	tmpl, err := template.ParseFiles("view/availableTimeslots.html")
+	if err != nil {
+		log.Printf("Error parsing template: %v", err)
+		http.Error(w, "Error rendering available timeslots", http.StatusInternalServerError)
+		return
+	}
+
+	// Pass the timeslots data to the view
+	tmpl.Execute(w, map[string]interface{}{
+		"Timeslots": timeslots,
+		"Clinic":    clinicDetails,
+	})
+
+	log.Println("Timeslots rendered successfully to the view.")
+}
+
+// AvailableTimeslots handles the page to display available timeslots for appointment
+func AvailableTimeslotsByID(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	// Log session info and request details
+	log.Printf("Request Method: %s", r.Method)
+	log.Printf("Request URL: %s", r.URL)
+	log.Printf("User-Agent: %s", r.UserAgent())
+
+	// Log all cookies for session tracking
+	cookies := r.Cookies()
+	for _, cookie := range cookies {
+		log.Printf("Cookie: %s = %s", cookie.Name, cookie.Value)
+	}
+
+	// Retrieve the user_id cookie to verify that the user is logged in
+	cookie, err := r.Cookie("userID")
+	if err != nil || cookie.Value == "" {
+		log.Println("Error retrieving user_id cookie:", err)
+
+		// Redirect to login page if the user is not authenticated
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	// Log the valid user_id cookie
+	log.Printf("Valid user_id cookie found: %s", cookie.Value)
+
+	// Retrieve the selected_clinic cookie
+	clinicCookie, err := r.Cookie("selected_clinic")
+	if err != nil || clinicCookie.Value == "" {
+		log.Println("Error retrieving selected_clinic cookie:", err)
+		http.Error(w, "No clinic selected", http.StatusBadRequest)
+		return
+	}
+
+	// Convert the clinicID from the cookie value (string) to an integer
+	clinicID, err := strconv.Atoi(clinicCookie.Value)
+	if err != nil {
+		log.Printf("Error converting selected_clinic cookie to int: %v", err)
+		http.Error(w, "Invalid clinic ID", http.StatusBadRequest)
+		return
+	}
+
+	log.Printf("Retrieved selected clinic ID: %d", clinicID)
+
+	// Fetch available timeslots from the model
+	timeslots, err := model.GetTimeslotsByClinicID(db, clinicID)
 	if err != nil {
 		log.Printf("Error retrieving available timeslots: %v", err)
 		http.Error(w, "Error retrieving available timeslots", http.StatusInternalServerError)

@@ -7,45 +7,90 @@
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAbSXFviix2_Y-zGGqiiumDMIInEL3ocPY&callback=initMap"></script>
     <style>
         body {
-            background-color: #000000;
-            color: #ffffff;
+            background-color: #ffffff; /* White background for clarity */
+            color: #333333; /* Dark text for better readability */
             font-family: Arial, sans-serif;
-            font-size: 20px;
-            line-height: 1.6;
+            font-size: 22px; /* Larger font size for easier reading */
+            line-height: 1.8; /* Increased line height for readability */
+            margin: 0;
+            padding: 20px;
+            text-align: center; /* Center align the content */
         }
 
         h2 {
-            font-size: 30px;
-            color: #FFD700;
+            font-size: 36px; /* Larger font size for the title */
+            color: #003366; /* Dark blue color for better contrast */
             font-weight: bold;
+            margin-bottom: 20px;
         }
 
         .appointment-details {
-            margin-top: 20px;
+            background-color: #f9f9f9; /* Light gray background for appointment details */
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
         }
 
         .appointment-details p {
-            font-size: 22px;
+            font-size: 24px;
             margin: 10px 0;
         }
 
-        .appointment-button {
-            background-color: #FFD700;
-            color: #000000;
-            padding: 15px 25px;
+        .clinic-details {
+            background-color: #f1f1f1; /* Light gray background for clinic details */
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .clinic-name, .clinic-address {
             font-size: 22px;
+            color: #555555;
+            margin-top: 5px;
+        }
+
+        .appointment-button {
+            background-color: #FFD700; /* Yellow background for buttons */
+            color: #000000; /* Black text for good contrast */
+            padding: 20px 40px; /* Larger padding for easier clicking */
+            font-size: 24px; /* Larger text for button content */
             border: none;
             cursor: pointer;
-            margin-top: 20px;
-            border-radius: 5px;
+            margin-top: 30px;
+            border-radius: 10px;
+            width: 300px; /* Fixed width for the button */
+            transition: background-color 0.3s ease; /* Smooth background color change on hover */
         }
 
         .appointment-button:hover {
-            background-color: #ffcc00;
+            background-color: #ffcc00; /* Slightly darker yellow on hover */
+        }
+
+        .back-button {
+            background-color: #003366; /* Dark blue for the back button */
+            color: #ffffff; /* White text */
+            padding: 20px 40px;
+            font-size: 24px;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+            border-radius: 10px;
+            width: 300px;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-button:hover {
+            background-color: #007bb5; /* Darker blue on hover */
+        }
+
+        #map {
+            height: 500px;
+            width: 100%;
+            margin-top: 30px;
         }
 
         .error, .success {
-            font-size: 20px;
+            font-size: 22px;
             margin-top: 20px;
         }
 
@@ -56,18 +101,22 @@
         .success {
             color: green;
         }
+
+        input[type="hidden"] {
+            display: none;
+        }
     </style>
 </head>
 <body>
 
 <h2>Confirm Your Appointment</h2>
 
+<!-- Appointment Details -->
 <div class="appointment-details">
-    <!-- Format StartTime and EndTime properly -->
-    <p><strong>Timeslot:</strong> {{.Timeslot.StartTime.Format "2006-01-02 15:04:05"}} to {{.Timeslot.EndTime.Format "2006-01-02 15:04:05"}}</p>
+    <p><strong>Timeslot:</strong> {{.Timeslot.StartTime.Format "02 Jan 2006 15:04"}} to {{.Timeslot.EndTime.Format "02 Jan 2006 15:04"}}</p>
 </div>
 
-<!-- Success or error message -->
+<!-- Display Success or Error Message -->
 {{if .Success}}
     <p class="success">{{.Success}}</p>
 {{end}}
@@ -75,125 +124,136 @@
     <p class="error">{{.Error}}</p>
 {{end}}
 
- <h1>Clinic Location</h1>
-    <button onclick="trackLocation()">Update Location</button>
-    <p id="location-info">Waiting for location...</p>
-    <div id="map" style="height: 500px; width: 100%;"></div>
+<!-- Clinic Details -->
+<div class="clinic-details">
+    <div class="clinic-name">{{.Clinic.Name}}</div>
+    <div class="clinic-address">{{.Clinic.Address}}</div>
+</div>
 
+<!-- Map Display -->
+<h3>Clinic Location</h3>
+<button onclick="trackLocation()">Update Location</button>
+<p id="location-info">Waiting for location...</p>
+<div id="map"></div>
 
-    <script>
-        let map;
-        let userMarker;
-        let clinicMarkers = [];
-        
-        function initMap() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                        const userLocation = {
-                            lat: position.coords.latitude,
-                            lng: position.coords.longitude
-                        };
-
-                        // **Initialize map centered on user & set higher zoom level**
-                        map = new google.maps.Map(document.getElementById("map"), {
-                            center: userLocation,
-                            zoom: 15, // **Increased zoom level**
-                        });
-
-                        // **Add user location marker**
-                        userMarker = new google.maps.Marker({
-                            position: userLocation,
-                            map: map,
-                            title: "Your Location",
-                            icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
-                        });
-
-                        // **Recenter the map smoothly on user's location**
-                        map.setCenter(userLocation);
-
-                        // Fetch clinic locations from the database
-                        fetchClinicMarkerByTimeslot();
-                    },
-                    (error) => {
-                        console.error("Error getting location:", error);
-                        alert("Unable to retrieve location. Please allow location access.");
-                    },
-                    { enableHighAccuracy: true, maximumAge: 0 }
-                );
-            } else {
-                alert("Geolocation is not supported by your browser.");
-            }
-        }
-
-        function fetchClinicMarkerByTimeslot(timeslotID) {
-            console.log("Fetching clinic details for Timeslot ID:", timeslotID);
-
-            fetch(`/getClinicByTimeslot?timeslot_id=${timeslotID}`)
-                .then(response => response.json())
-                .then(clinic => {
-                    console.log("Clinic Data Received:", clinic);
-
-                    // Check if valid clinic data is received
-                    if (!clinic || !clinic.latitude || !clinic.longitude) {
-                        console.error("Invalid clinic data:", clinic);
-                        alert("Clinic details not found.");
-                        return;
-                    }
-
-                    const clinicLocation = { 
-                        lat: parseFloat(clinic.latitude), 
-                        lng: parseFloat(clinic.longitude) 
-                    };
-
-                    console.log("Setting Clinic Marker at:", clinicLocation);
-
-                    // Initialize map if not already initialized
-                    if (!map) {
-                        initMap(clinicLocation);
-                    } else {
-                        map.setCenter(clinicLocation); // Center map on clinic
-                        addClinicMarker(clinicLocation, clinic);
-                    }
-                })
-                .catch(error => console.error("Error fetching clinic:", error));
-        }
-
-
-        function addClinicMarker(location, clinic) {
-            console.log("Adding Clinic Marker at:", location);
-
-            let marker = new google.maps.Marker({
-                position: location,
-                map: map,
-                title: clinic.name,
-                icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
-            });
-
-            let infoWindow = new google.maps.InfoWindow({
-                content: `
-                    <div style="color: black; font-weight: bold; font-size: 14px;">
-                        <h3 style="color: black;">${clinic.name}</h3>
-                        <p style="color: black;">${clinic.address}</p>
-                        <p style="color: black;">Contact: ${clinic.contact_no}</p>
-                    </div>
-                `
-            });
-
-            marker.addListener("click", () => {
-                infoWindow.open(map, marker);
-            });
-
-            clinicMarkers.push(marker);
-
-        }
-        window.onload = initMap;
-    </script>
 <!-- Form to confirm the appointment -->
 <form method="POST" action="/confirm-appointment">
     <input type="hidden" name="confirm" value="true">
     <button type="submit" class="appointment-button">Confirm Appointment</button>
 </form>
+
+<!-- Back to Home Button -->
+<form action="/home">
+    <button type="submit" class="back-button">Back to Home</button>
+</form>
+
+<script>
+    let map;
+    let userMarker;
+    let clinicMarkers = [];
+
+    function initMap() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+
+                    // Initialize map centered on user & set higher zoom level
+                    map = new google.maps.Map(document.getElementById("map"), {
+                        center: userLocation,
+                        zoom: 15, // Increased zoom level
+                    });
+
+                    // Add user location marker
+                    userMarker = new google.maps.Marker({
+                        position: userLocation,
+                        map: map,
+                        title: "Your Location",
+                        icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+                    });
+
+                    // Recenter the map smoothly on user's location
+                    map.setCenter(userLocation);
+
+                    // Fetch clinic locations from the database
+                    fetchClinicMarkerByTimeslot();
+                },
+                (error) => {
+                    console.error("Error getting location:", error);
+                    alert("Unable to retrieve location. Please allow location access.");
+                },
+                { enableHighAccuracy: true, maximumAge: 0 }
+            );
+        } else {
+            alert("Geolocation is not supported by your browser.");
+        }
+    }
+
+    function fetchClinicMarkerByTimeslot(timeslotID) {
+        console.log("Fetching clinic details for Timeslot ID:", timeslotID);
+
+        fetch(`/getClinicByTimeslot?timeslot_id=${timeslotID}`)
+            .then(response => response.json())
+            .then(clinic => {
+                console.log("Clinic Data Received:", clinic);
+
+                // Check if valid clinic data is received
+                if (!clinic || !clinic.latitude || !clinic.longitude) {
+                    console.error("Invalid clinic data:", clinic);
+                    alert("Clinic details not found.");
+                    return;
+                }
+
+                const clinicLocation = { 
+                    lat: parseFloat(clinic.latitude), 
+                    lng: parseFloat(clinic.longitude) 
+                };
+
+                console.log("Setting Clinic Marker at:", clinicLocation);
+
+                // Initialize map if not already initialized
+                if (!map) {
+                    initMap(clinicLocation);
+                } else {
+                    map.setCenter(clinicLocation); // Center map on clinic
+                    addClinicMarker(clinicLocation, clinic);
+                }
+            })
+            .catch(error => console.error("Error fetching clinic:", error));
+    }
+
+    function addClinicMarker(location, clinic) {
+        console.log("Adding Clinic Marker at:", location);
+
+        let marker = new google.maps.Marker({
+            position: location,
+            map: map,
+            title: clinic.name,
+            icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+        });
+
+        let infoWindow = new google.maps.InfoWindow({
+            content: `
+                <div style="color: black; font-weight: bold; font-size: 14px;">
+                    <h3 style="color: black;">${clinic.name}</h3>
+                    <p style="color: black;">${clinic.address}</p>
+                    <p style="color: black;">Contact: ${clinic.contact_no}</p>
+                </div>
+            `
+        });
+
+        marker.addListener("click", () => {
+            infoWindow.open(map, marker);
+        });
+
+        clinicMarkers.push(marker);
+    }
+
+    window.onload = initMap;
+</script>
 
 </body>
 </html>

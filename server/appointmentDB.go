@@ -76,6 +76,52 @@ func GetAvailableTimeslots(db *sql.DB) ([]Timeslot, error) {
 	return timeslots, nil
 }
 
+// GetTimeslotsByClinicID fetches all available timeslots for a specific clinic from the database
+func GetTimeslotsByClinicID(db *sql.DB, clinicID int) ([]Timeslot, error) {
+	var timeslots []Timeslot
+
+	query := `
+    SELECT t.TimeslotID, t.StartTime, t.EndTime, t.ClinicID, c.name AS ClinicName
+    FROM Timeslot t
+    JOIN Clinic c ON t.ClinicID = c.id
+    WHERE t.ClinicID = ?`
+
+	// Execute the query to fetch timeslots for the specified clinic
+	rows, err := db.Query(query, clinicID)
+	if err != nil {
+		return nil, fmt.Errorf("Error fetching timeslots for clinic %d: %v", clinicID, err)
+	}
+	defer rows.Close()
+
+	// Load the Singapore time zone
+	location, err := time.LoadLocation("Asia/Singapore")
+	if err != nil {
+		return nil, fmt.Errorf("Error loading Singapore timezone: %v", err)
+	}
+
+	// Loop through the rows and populate the timeslots slice
+	for rows.Next() {
+		var timeslot Timeslot
+		if err := rows.Scan(&timeslot.TimeslotID, &timeslot.StartTime, &timeslot.EndTime, &timeslot.ClinicID, &timeslot.ClinicName); err != nil {
+			return nil, fmt.Errorf("Error scanning timeslot: %v", err)
+		}
+
+		// Convert StartTime and EndTime to Singapore Time (SGT)
+		timeslot.StartTime = timeslot.StartTime.In(location)
+		timeslot.EndTime = timeslot.EndTime.In(location)
+
+		// Append the timeslot to the slice
+		timeslots = append(timeslots, timeslot)
+	}
+
+	// Check for errors encountered during the iteration
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("Error iterating through rows: %v", err)
+	}
+
+	return timeslots, nil
+}
+
 // GetTimeslotDetails fetches the details of the selected timeslot from the database
 func GetTimeslotDetails(db *sql.DB, timeslotID int) (Timeslot, error) {
 	var timeslot Timeslot
@@ -84,10 +130,23 @@ func GetTimeslotDetails(db *sql.DB, timeslotID int) (Timeslot, error) {
     FROM Timeslot t
     JOIN Clinic c ON t.ClinicID = c.id
     WHERE t.TimeslotID = ?`
+
+	// Execute the query to fetch timeslot details
 	err := db.QueryRow(query, timeslotID).Scan(&timeslot.TimeslotID, &timeslot.StartTime, &timeslot.EndTime, &timeslot.ClinicID, &timeslot.ClinicName)
 	if err != nil {
 		return timeslot, fmt.Errorf("Error fetching timeslot details: %v", err)
 	}
+
+	// Load the Singapore time zone
+	location, err := time.LoadLocation("Asia/Singapore")
+	if err != nil {
+		return timeslot, fmt.Errorf("Error loading Singapore timezone: %v", err)
+	}
+
+	// Convert StartTime and EndTime to Singapore Time (SGT)
+	timeslot.StartTime = timeslot.StartTime.In(location)
+	timeslot.EndTime = timeslot.EndTime.In(location)
+
 	return timeslot, nil
 }
 
@@ -157,6 +216,12 @@ func GetAppointmentsByUserID(db *sql.DB, userID int) ([]Appointment, error) {
 	defer rows.Close()
 
 	var appointments []Appointment
+	// Load the Singapore time zone
+	location, err := time.LoadLocation("Asia/Singapore")
+	if err != nil {
+		return nil, fmt.Errorf("Error loading Singapore timezone: %v", err)
+	}
+
 	for rows.Next() {
 		var appointment Appointment
 		// Use sql.NullInt64 to handle NULL for AssessmentResultID
@@ -165,6 +230,9 @@ func GetAppointmentsByUserID(db *sql.DB, userID int) ([]Appointment, error) {
 		if err := rows.Scan(&appointment.AppointmentID, &appointment.UserID, &appointment.AppointmentDate, &appointment.Status, &appointment.Priority, &assessmentResultID, &appointment.TimeslotID, &appointment.ClinicID, &appointment.ClinicName); err != nil {
 			return nil, fmt.Errorf("Error scanning row: %v", err)
 		}
+
+		// Convert the AppointmentDate to Singapore Time (SGT)
+		appointment.AppointmentDate = appointment.AppointmentDate.In(location)
 
 		// Convert sql.NullInt64 to *int if valid, otherwise nil
 		if assessmentResultID.Valid {
@@ -214,6 +282,15 @@ func GetAppointmentByID(db *sql.DB, appointmentID int) (Appointment, error) {
 		}
 		return appointment, fmt.Errorf("error retrieving appointment: %v", err)
 	}
+
+	// Load the Singapore time zone
+	location, err := time.LoadLocation("Asia/Singapore")
+	if err != nil {
+		return appointment, fmt.Errorf("Error loading Singapore timezone: %v", err)
+	}
+
+	// Convert the AppointmentDate to Singapore Time (SGT)
+	appointment.AppointmentDate = appointment.AppointmentDate.In(location)
 
 	return appointment, nil
 }
