@@ -1,33 +1,38 @@
-version: '3'
+version: "3.8"
+
 services:
-  db:
-    image: mysql:5.7
+  mysql:
+    image: mysql:8.0
     container_name: my_mysql_db
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: ElderlyAssessmentDB  # Change this line to your actual DB name
+      MYSQL_ROOT_PASSWORD: password123
+      MYSQL_DATABASE: ElderlyAssessmentDB
+      MYSQL_USER: myuser
+      MYSQL_PASSWORD: password123
     ports:
       - "3306:3306"
-    networks:
-      - mynetwork
+    volumes:
+      - mysql_data:/var/lib/mysql
 
+  # Expose multiple ports for the different services
   app:
     build: .
     container_name: my_go_app
-    restart: always
-    depends_on:
-      - db
-    environment:
-      DB_HOST: db
-      DB_USER: root
-      DB_PASSWORD: root
-      DB_NAME: ElderlyAssessmentDB  # Change this line to your actual DB name
     ports:
-      - "8080:8080"
-    networks:
-      - mynetwork
+      - "8080:8080"   # User Service
+      - "8081:8081"   # Assessment Service
+      - "8082:8082"   # Appointment Service
+      - "8083:8083"   # Clinic Service
+    environment:
+      - DB_USER=myuser
+      - DB_PASSWORD=password123
+      - DB_HOST=my_mysql_db
+      - DB_PORT=3306
+      - DB_NAME=ElderlyAssessmentDB
+    depends_on:
+      - mysql
+    restart: always
 
-networks:
-  mynetwork:
-    driver: bridge
+volumes:
+  mysql_data:

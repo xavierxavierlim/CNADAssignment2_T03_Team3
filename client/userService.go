@@ -201,6 +201,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		// Check if user exists
 		existingID, isVerified, err := model.CheckIfUserExists(db, email)
 		if err != nil {
+			log.Printf("Database error in CheckIfUserExists: %v\n", err) // Log exact error
 			http.Error(w, "Database error", http.StatusInternalServerError)
 			return
 		}
@@ -301,8 +302,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 			http.Error(w, "Failed to register user", http.StatusInternalServerError)
 			return
 		}
-
-		sendVerificationEmail(email, token)
 		// Send verification email and check for errors
 		if sendVerificationEmail(email, token) != nil {
 			// Render email error page
@@ -378,12 +377,13 @@ func LoginHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 			}{ErrorMessage: "Invalid email or password", Message: ""})
 			return
 		}
-
+		//if user has registered but has not verified by token
 		if !isVerified {
 			tmpl, _ := template.ParseFiles("view/login.html")
 			tmpl.Execute(w, struct {
 				ErrorMessage string
-			}{ErrorMessage: "Please verify your email first."})
+				Message      string
+			}{ErrorMessage: "Please verify your email first.", Message: ""})
 			return
 		}
 
@@ -523,6 +523,7 @@ type ProfileData struct {
 }
 
 // ProfileHandler handles GET and POST requests for the profile page
+// ProfileHandler handles GET and POST requests for the profile page
 func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	// Retrieve username from cookie
 	cookie, err := r.Cookie("username")
@@ -578,26 +579,38 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		newContactNo := r.FormValue("contactNo")
 		newDOB := r.FormValue("dob")
 
+		// Get the current user details from the database
+		user, err := model.GetUserByUsername(db, username)
+		if err != nil {
+			log.Printf("Error fetching user details: %v", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+
 		// Validate email
 		if !isValidEmail(newEmail) {
 			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "Invalid email address.")
 			return
 		}
-		// Validate contact number (must be exactly 8 digits and numeric)
-		if !isValidContact(newContactNo) {
-			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "Contact number must be exactly 8 digits.")
-			return
+		// Validate contact number only if it has changed
+		if newContactNo != user.ContactNo {
+			// Validate contact number (must be exactly 8 digits and numeric)
+			if !isValidContact(newContactNo) {
+				renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "Contact number must be exactly 8 digits.")
+				return
+			}
+			// Check if contact number is already registered (except for current user)
+			contactExists, err := model.CheckIfContactExists(db, newContactNo)
+			if err != nil {
+				http.Error(w, "Database error", http.StatusInternalServerError)
+				return
+			}
+			if contactExists {
+				renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "Contact number is already registered.")
+				return
+			}
 		}
-		// Check if contact number is already registered (except for current user)
-		contactExists, err := model.CheckIfContactExists(db, newContactNo)
-		if err != nil {
-			http.Error(w, "Database error", http.StatusInternalServerError)
-			return
-		}
-		if contactExists {
-			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "Contact number is already registered.")
-			return
-		}
+
 		// Validate password if changed
 		if newPassword != "" && !isValidPassword(newPassword) {
 			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "New password must be at least 8 characters long.")

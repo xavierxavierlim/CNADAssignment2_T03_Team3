@@ -57,16 +57,18 @@ func UpdateVerificationToken(db *sql.DB, userID int, newToken string) error {
 
 // CheckIfUserExists checks if a user with the given email exists and returns their ID and verification status
 func CheckIfUserExists(db *sql.DB, email string) (int, bool, error) {
-	var existingID int
+	var id int
 	var isVerified bool
-	err := db.QueryRow("SELECT id, is_verified FROM User WHERE email = ?", email).Scan(&existingID, &isVerified)
+
+	err := db.QueryRow("SELECT id, is_verified FROM User WHERE email = ?", email).Scan(&id, &isVerified)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return 0, false, nil // User does not exist
+			return 0, false, nil // No user found
 		}
-		return 0, false, err // Database error
+		log.Printf("Database query error in CheckIfUserExists: %v\n", err) // Log the exact error
+		return 0, false, err
 	}
-	return existingID, isVerified, nil
+	return id, isVerified, nil
 }
 
 // RegisterUser inserts a new user into the database
@@ -144,14 +146,27 @@ type User struct {
 // GetUserByUsername fetches user details by username.
 func GetUserByUsername(db *sql.DB, username string) (*User, error) {
 	var user User
+	var dateOfBirth []byte // Use []byte for DATE fields
+
 	err := db.QueryRow(
 		"SELECT username, email, DateOfBirth, ContactNo FROM User WHERE username = ?",
 		username,
-	).Scan(&user.Username, &user.Email, &user.DateOfBirth, &user.ContactNo)
+	).Scan(&user.Username, &user.Email, &dateOfBirth, &user.ContactNo)
 
 	if err != nil {
 		return nil, err
 	}
+
+	// Parse the DateOfBirth to time.Time with ISO 8601 format
+	if len(dateOfBirth) > 0 {
+		// This handles the "T00:00:00Z" portion
+		parsedDate, err := time.Parse(time.RFC3339, string(dateOfBirth))
+		if err != nil {
+			return nil, fmt.Errorf("error parsing DateOfBirth: %v", err)
+		}
+		user.DateOfBirth = parsedDate
+	}
+
 	return &user, nil
 }
 
