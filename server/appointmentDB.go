@@ -3,6 +3,7 @@ package model
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"time"
 
 	///"myapp/config" // Assuming you have a config package that loads environment variables
@@ -80,11 +81,12 @@ func GetAvailableTimeslots(db *sql.DB) ([]Timeslot, error) {
 func GetTimeslotsByClinicID(db *sql.DB, clinicID int) ([]Timeslot, error) {
 	var timeslots []Timeslot
 
+	// Updated SQL query to filter by IsAvailable = TRUE
 	query := `
     SELECT t.TimeslotID, t.StartTime, t.EndTime, t.ClinicID, c.name AS ClinicName
     FROM Timeslot t
     JOIN Clinic c ON t.ClinicID = c.id
-    WHERE t.ClinicID = ?`
+    WHERE t.ClinicID = ? AND t.IsAvailable = TRUE` // Filter for available timeslots
 
 	// Execute the query to fetch timeslots for the specified clinic
 	rows, err := db.Query(query, clinicID)
@@ -297,14 +299,28 @@ func GetAppointmentByID(db *sql.DB, appointmentID int) (Appointment, error) {
 
 // UpdateAppointment updates an appointment in the database
 func UpdateAppointment(db *sql.DB, appointmentID string, newAppointmentDate time.Time) error {
+	// Subtract 8 hours from the new appointment date to convert it to UTC (SGT -> UTC)
+	newAppointmentDateUTC := newAppointmentDate.Add(-8 * time.Hour)
+
+	// Log the UTC time being sent to the database
+	log.Printf("Updated Appointment Date (UTC): %s", newAppointmentDateUTC)
+
 	// SQL query to update the appointment date and time
 	query := `UPDATE Appointment SET AppointmentDate = ? WHERE AppointmentID = ?`
 
+	// Log the SQL query for debugging purposes
+	log.Printf("Executing query: %s", query)
+	log.Printf("Query parameters: newAppointmentDate = %s, appointmentID = %s", newAppointmentDateUTC, appointmentID)
+
 	// Execute the query
-	_, err := db.Exec(query, newAppointmentDate, appointmentID)
+	_, err := db.Exec(query, newAppointmentDateUTC, appointmentID)
 	if err != nil {
+		log.Printf("Error updating appointment: %v", err)
 		return fmt.Errorf("Error updating appointment: %v", err)
 	}
+
+	// Log confirmation if the appointment was updated successfully
+	log.Printf("Appointment %s updated successfully with new date: %s", appointmentID, newAppointmentDateUTC)
 
 	return nil
 }
