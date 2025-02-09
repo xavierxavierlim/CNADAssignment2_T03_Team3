@@ -19,6 +19,7 @@ type Appointment struct {
 	AssessmentResultID *int      `json:"assessment_result_id"` // New field to link to AssessmentResult
 	TimeslotID         int       `json:"timeslot_id"`          // Foreign Key to Timeslot
 	ClinicID           int       `json:"clinic_id"`            // Foreign Key to Clinic
+	ClinicName         string    `json:"clinic_name"`          // The name of the clinic
 }
 
 // Timeslot struct represents a single time slot for appointments
@@ -141,7 +142,14 @@ func GetAllAppointments() ([]Appointment, error) {
 
 // GetAppointmentsByUserID retrieves all appointments by a specific user ID
 func GetAppointmentsByUserID(db *sql.DB, userID int) ([]Appointment, error) {
-	query := "SELECT AppointmentID, UserID, AppointmentDate, Status, Priority, AssessmentResultID FROM Appointment WHERE UserID = ?"
+	// Updated query to join with the Clinic table to get the clinic name
+	query := `
+        SELECT a.AppointmentID, a.UserID, a.AppointmentDate, a.Status, a.Priority, a.AssessmentResultID, a.TimeslotID, a.ClinicID, c.name AS ClinicName
+        FROM Appointment a
+        JOIN Clinic c ON a.ClinicID = c.id
+        WHERE a.UserID = ?
+    `
+
 	rows, err := db.Query(query, userID)
 	if err != nil {
 		return nil, fmt.Errorf("Error querying appointments for userID %d: %v", userID, err)
@@ -154,7 +162,7 @@ func GetAppointmentsByUserID(db *sql.DB, userID int) ([]Appointment, error) {
 		// Use sql.NullInt64 to handle NULL for AssessmentResultID
 		var assessmentResultID sql.NullInt64
 
-		if err := rows.Scan(&appointment.AppointmentID, &appointment.UserID, &appointment.AppointmentDate, &appointment.Status, &appointment.Priority, &assessmentResultID); err != nil {
+		if err := rows.Scan(&appointment.AppointmentID, &appointment.UserID, &appointment.AppointmentDate, &appointment.Status, &appointment.Priority, &assessmentResultID, &appointment.TimeslotID, &appointment.ClinicID, &appointment.ClinicName); err != nil {
 			return nil, fmt.Errorf("Error scanning row: %v", err)
 		}
 

@@ -6,54 +6,65 @@
     <title>Available Time Slots</title>
     <style>
         body {
-            background-color: #000000;
-            color: #ffffff;
+            background-color: #ffffff; /* White background for clarity */
+            color: #333333; /* Dark text for better readability */
             font-family: Arial, sans-serif;
-            font-size: 20px;
-            line-height: 1.6;
+            font-size: 24px; /* Larger font size for easier reading */
+            line-height: 1.8; /* Increased line height for readability */
+            margin: 0;
+            padding: 20px;
+            text-align: center; /* Center align the content */
         }
 
         h2 {
-            font-size: 30px;
-            color: #FFD700;
+            font-size: 36px; /* Larger font size for the title */
+            color: #003366; /* Blue color for better contrast */
             font-weight: bold;
+            margin-bottom: 20px;
         }
 
         .timeslot-buttons {
             display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
+            flex-direction: column; /* Arrange buttons in a column */
+            align-items: center; /* Center align the buttons vertically */
+            gap: 20px; /* Add spacing between buttons */
+            margin-top: 20px;
         }
 
         .timeslot-button {
-            background-color: #FFD700;
-            color: #000000;
-            padding: 20px 30px;
-            font-size: 22px;
+            background-color: #FFD700; /* Yellow background for buttons */
+            color: #000000; /* Black text for good contrast */
+            padding: 20px 40px; /* Larger padding for easier clicking */
+            font-size: 22px; /* Larger text for button content */
             border: none;
             cursor: pointer;
-            border-radius: 5px;
-            width: 200px;
+            border-radius: 10px;
+            width: 300px; /* Increase the button width */
             text-align: center;
+            transition: background-color 0.3s ease; /* Smooth background color change on hover */
+            white-space: normal; /* Allow wrapping of text */
+            word-wrap: break-word; /* Ensure long text breaks into new lines */
         }
 
         .timeslot-button:hover {
-            background-color: #ffcc00;
+            background-color: #ffcc00; /* Slightly darker yellow on hover */
         }
 
         button {
-            background-color: #FFD700;
-            color: #000000;
-            padding: 10px 20px;
-            font-size: 22px;
+            background-color: #003366; /* Dark blue for the confirm button */
+            color: #ffffff; /* White text */
+            padding: 15px 30px; /* Standard padding for the button */
+            font-size: 26px;
             border: none;
             cursor: pointer;
-            margin-top: 20px;
-            border-radius: 5px;
+            margin-top: 30px;
+            border-radius: 10px;
+            transition: background-color 0.3s ease;
+            width: 300px; /* Fixed width for the confirm button */
         }
 
         button:hover {
-            background-color: #ffcc00;
+            background-color: #007bb5; /* Darker blue on hover */
         }
 
         /* Hide the input that stores the selected timeslot ID */
@@ -70,8 +81,8 @@
 <form method="POST">
     <div class="timeslot-buttons">
         {{range .Timeslots}}
-            <!-- Display each timeslot with the clinic name and available time range -->
-            <input type="button" class="timeslot-button" value="{{.StartTime.Format "2006-01-02 15:04:05"}} to {{.EndTime.Format "2006-01-02 15:04:05"}} at {{.ClinicName}}"
+            <!-- Display each timeslot with only the starting date, time, and clinic name -->
+            <input type="button" class="timeslot-button" value="{{.StartTime.Format "02 Jan 2006 (Monday)"}}, {{.StartTime.Format "03:04 PM"}} at {{.ClinicName}}"
                    onclick="selectTimeslot({{.TimeslotID}})">
         {{end}}
     </div>
