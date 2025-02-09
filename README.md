@@ -1,1 +1,52 @@
 # CNADAssignment2_T03_Team3
+
+The solution we have developed is a user-friendly website designed to help the elderly conduct preliminary self-assessments from the comfort of their own homes. Vulnerable cases are flagged for further clinical evaluation by healthcare professionals. Our website is composed of several loosely-coupled features, including user management, assessments, appointments, and clinic information, all seamlessly integrated to ensure smooth operation. Users can easily register and log in, perform self-assessment exercises, book appointments, and access information about nearby clinics, including directions on how to reach them. This cohesive design allows us to provide a comprehensive, accessible platform that supports the elderly in managing their health while ensuring timely intervention when necessary.
+
+Key Features:
+- General 
+    - Multi-language translation
+
+- User Service 
+    - Registration
+    - Login
+    - View profile details
+    - Update profile details
+
+- Assessment Service
+    - Display assessment questions
+    - Submit assessment responses
+    - Calculate if users should seek further assessment
+    - View assessment results history
+
+- Appointment Service
+    - View available appointment time slots 
+    - Book appointments 
+    - View past appointments
+
+- Clinic Service
+    - Display map with Google API with real-time location tracking
+    - Open clinic locations with Google Map
+ 
+Link to our Architecture Diagram: https://lucid.app/lucidspark/df3bd7b1-31e0-44a3-8f3c-5d13a8042552/edit?viewport_loc=-2544%2C-692%2C5120%2C2622%2C0_0&invitationId=inv_b5a56f20-553b-47be-a8ea-4c241e0e28df
+ 
+The design of this microservices-based system focuses on achieving modularity, scalability, and efficient communication through RESTful APIs. The core functionality is distributed across several independent microservices, each responsible for a specific domain, ensuring clear separation of concerns. To maintain data consistency and reduce redundancy, all server components share a centralised database, with each microservice interacting with its designated table and any other relevant tables within the database. This design choice allows for streamlined data management while enabling microservices to operate independently, facilitating scalability, ease of maintenance, and flexibility for future enhancements. The program is decomposed into coherent and reusable units with high cohesion and loose coupling, making it easier to modify or extend individual services without affecting the overall system. The architecture is cloud-native compatible, adopting cloud best practices such as containerization, automated scaling, and managed services to maximize operational efficiency. Cloud-native concepts are well-utilized to ensure the system can efficiently recover from failures, minimizing any impact on business operations and maintaining high availability and resilience. By leveraging cloud infrastructure, the system is designed to automatically handle failures and scale as needed, maximizing ROI and ensuring continuous, uninterrupted service to users.
+
+The User Service is responsible for handling user-related functionalities. It allows users to register and log in to the platform, ensuring a secure and personalized experience. Once logged in, users can view and update their profile details, enabling them to maintain accurate and up-to-date information. This service ensures smooth management of user accounts, from registration to profile management.
+
+The Assessment Service manages the core functionality of displaying assessment questions to users and collecting their responses. It processes the submitted responses to determine whether users should seek further assessment, ensuring timely identification of vulnerable cases. Additionally, the service stores and provides access to the assessment results history, allowing users to track their progress and revisit previous assessments.
+
+The Appointment Service handles appointment scheduling for users. It provides real-time availability of appointment time slots, allowing users to book appointments based on their preferred times. Users can also view their past appointments, making it easier for them to manage and keep track of their healthcare engagements.
+
+The Clinic Service is responsible for providing users with detailed clinic information. Using the Google API, it displays an interactive map with real-time location tracking, allowing users to easily find clinic locations nearby. The service also integrates with Google Maps to offer step-by-step directions to clinics, ensuring users can easily navigate to their healthcare destinations.
+
+The API Gateway facilitates communication between the client-side UIs and the server-side microservices, ensuring a seamless interaction between all services. It routes incoming requests from users to the relevant microservices, including User Service, Assessment Service, Appointment Service, and Clinic Service. This architecture promotes modularity and clear separation of concerns, with the client-side logic handling the user interface while the API Gateway processes requests to the appropriate server-side services.
+
+The centralised database, ElderlyAssssmentDB, ensures consistency across the system, with each table representing a distinct data domain. By sharing a single database, the architecture minimizes duplication of data while maintaining clear boundaries between microservices. This design balances modularity and centralized data management, allowing the system to scale and adapt to changing requirements efficiently. Overall, this architecture is robust, flexible, and designed for scalability, supporting independent updates and maintenance of microservices.
+
+To set up and run the microservices, follow these steps. Firstly, clone the repository into your local machine from GitHub and ensure that Go and MySQL are installed. Secondly, install the required packages, which are "github.com/go-sql-driver/mysql" for connecting to the database, "github.com/joho/godotenv" for loading the environment variables from the env file and "github.com/gorilla/mux" for routing incoming HTTP requests to the appropriate handler functions based on URL patterns and HTTP methods. Thirdly, update the go.mod file by changing the module name to match the name of the folder containing all the project files. Fourthly, modify the main.go file by updating the controller path to reflect your folder structure. The path should include your folder name, followed by the name of the nested folder, and "client" (e.g., "CNADAssignment2_T03_Team3/client"). Lastly, in the client folder, update the model path in all files to point to your folder name, followed by the nested folder and "server" (e.g., "CNADAssignment2_T03_Team3/server"). Once these modifications are complete, you can execute the main.go file to run the entire application.
+
+
+
+
+
+
