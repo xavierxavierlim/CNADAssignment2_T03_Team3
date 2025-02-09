@@ -86,7 +86,8 @@ func GetTimeslotsByClinicID(db *sql.DB, clinicID int) ([]Timeslot, error) {
     SELECT t.TimeslotID, t.StartTime, t.EndTime, t.ClinicID, c.name AS ClinicName
     FROM Timeslot t
     JOIN Clinic c ON t.ClinicID = c.id
-    WHERE t.ClinicID = ? AND t.IsAvailable = TRUE` // Filter for available timeslots
+    WHERE t.ClinicID = ? AND t.IsAvailable = TRUE
+    ORDER BY t.StartTime ASC` // Order by StartTime in ascending order
 
 	// Execute the query to fetch timeslots for the specified clinic
 	rows, err := db.Query(query, clinicID)
