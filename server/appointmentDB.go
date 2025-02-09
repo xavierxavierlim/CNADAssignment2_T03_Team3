@@ -181,22 +181,61 @@ func GetAppointmentsByUserID(db *sql.DB, userID int) ([]Appointment, error) {
 	return appointments, nil
 }
 
-// UpdateAppointment updates an existing appointment
-func UpdateAppointment(appointment Appointment) error {
-	query := "UPDATE Appointment SET AppointmentDate = ?, Status = ?, Priority = ?, AssessmentResultID = ? WHERE AppointmentID = ?"
-	_, err := db.Exec(query, appointment.AppointmentDate, appointment.Status, appointment.Priority, appointment.AssessmentResultID, appointment.AppointmentID)
+// GetAppointmentByID retrieves an appointment by its ID
+func GetAppointmentByID(db *sql.DB, appointmentID int) (Appointment, error) {
+	var appointment Appointment
+
+	// Updated SQL query to get appointment details by ID, with Clinic name from the Clinic table
+	query := `
+        SELECT a.AppointmentID, a.UserID, a.AppointmentDate, a.Status, a.Priority, a.AssessmentResultID, a.TimeslotID, a.ClinicID, c.name AS ClinicName
+        FROM Appointment a
+        JOIN Clinic c ON a.ClinicID = c.id
+        WHERE a.AppointmentID = ?` // Retrieve by AppointmentID
+
+	// Execute the query and scan the result into the appointment struct
+	row := db.QueryRow(query, appointmentID)
+
+	// Handle any error from the database query
+	err := row.Scan(
+		&appointment.AppointmentID,
+		&appointment.UserID,
+		&appointment.AppointmentDate,
+		&appointment.Status,
+		&appointment.Priority,
+		&appointment.AssessmentResultID,
+		&appointment.TimeslotID,
+		&appointment.ClinicID,
+		&appointment.ClinicName,
+	)
+
 	if err != nil {
-		return fmt.Errorf("Error updating appointment with ID %d: %v", appointment.AppointmentID, err)
+		if err == sql.ErrNoRows {
+			return appointment, fmt.Errorf("appointment not found with ID %d", appointmentID)
+		}
+		return appointment, fmt.Errorf("error retrieving appointment: %v", err)
 	}
+
+	return appointment, nil
+}
+
+// UpdateAppointment updates an appointment in the database
+func UpdateAppointment(db *sql.DB, appointmentID string, newAppointmentDate time.Time) error {
+	// SQL query to update the appointment date and time
+	query := `UPDATE Appointment SET AppointmentDate = ? WHERE AppointmentID = ?`
+
+	// Execute the query
+	_, err := db.Exec(query, newAppointmentDate, appointmentID)
+	if err != nil {
+		return fmt.Errorf("Error updating appointment: %v", err)
+	}
+
 	return nil
 }
 
 // DeleteAppointment deletes an appointment from the database
-func DeleteAppointment(appointmentID int) error {
+func DeleteAppointment(db *sql.DB, appointmentID int) error {
+	// Prepare the query to delete the appointment
 	query := "DELETE FROM Appointment WHERE AppointmentID = ?"
 	_, err := db.Exec(query, appointmentID)
-	if err != nil {
-		return fmt.Errorf("Error deleting appointment with ID %d: %v", appointmentID, err)
-	}
-	return nil
+	return err
 }

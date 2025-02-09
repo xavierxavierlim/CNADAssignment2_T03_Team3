@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"time"
 )
 
 // AvailableTimeslots handles the page to display available timeslots for appointment
@@ -292,80 +293,133 @@ func ViewAppointments(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	}
 }
 
-// UpdateAppointment handles updating an existing appointment
-/*
-func UpdateAppointment(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	tmpl, err := template.ParseFiles("view/update_appointment.html")
-	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-
-	// Extract the appointment ID from the URL parameters
-	appointmentID, err := strconv.Atoi(r.URL.Query().Get("appointment_id"))
-	if err != nil {
-		http.Error(w, "Invalid appointment ID", http.StatusBadRequest)
-		return
-	}
-
-	// Retrieve appointment details from the database
-	appointment, err := model.GetAppointmentByID(db, appointmentID)
-	if err != nil {
-		http.Error(w, "Failed to retrieve appointment", http.StatusInternalServerError)
-		return
-	}
-
-	if r.Method == http.MethodPost {
-		// Update the appointment with new data from the form
-		appointment.AppointmentDate = r.FormValue("appointment_date")
-		appointment.Status = r.FormValue("status")
-		appointment.Priority = r.FormValue("priority")
-		appointment.AssessmentResultID, err = strconv.Atoi(r.FormValue("assessment_result_id"))
-		if err != nil {
-			appointment.AssessmentResultID = 0 // No assessment linked
-		}
-
-		// Validate input
-		if appointment.AppointmentDate == "" {
-			tmpl.Execute(w, map[string]interface{}{"Error": "Appointment date is required"})
-			return
-		}
-
-		// Call the model to update the appointment in the database
-		err = model.UpdateAppointment(db, *appointment)
-		if err != nil {
-			tmpl.Execute(w, map[string]interface{}{"Error": "Failed to update appointment"})
-			return
-		}
-
-		// Render success message
-		tmpl.Execute(w, map[string]interface{}{"Success": "Appointment updated successfully"})
-		return
-	}
-
-	// Display the form with current appointment data
-	tmpl.Execute(w, map[string]interface{}{
-		"Appointment": appointment,
-	})
-}
-
 // DeleteAppointment handles deleting an appointment
 func DeleteAppointment(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	// Extract the appointment ID from the URL parameters
-	appointmentID, err := strconv.Atoi(r.URL.Query().Get("appointment_id"))
+	// Retrieve the appointmentID from the cookie
+	cookie, err := r.Cookie("appointmentID")
+	if err != nil || cookie.Value == "" {
+		log.Println("Error retrieving appointmentID cookie:", err)
+		http.Error(w, "Appointment not selected", http.StatusBadRequest)
+		return
+	}
+
+	// Convert the appointmentID from string to int
+	appointmentID, err := strconv.Atoi(cookie.Value)
 	if err != nil {
+		log.Printf("Error converting appointmentID to int: %v", err)
 		http.Error(w, "Invalid appointment ID", http.StatusBadRequest)
 		return
 	}
 
-	// Call the model to delete the appointment
+	// Log the appointment ID for debugging
+	log.Printf("Deleting appointment with ID: %d", appointmentID)
+
+	// Call the model function to delete the appointment
 	err = model.DeleteAppointment(db, appointmentID)
 	if err != nil {
-		http.Error(w, "Failed to delete appointment", http.StatusInternalServerError)
+		log.Printf("Error deleting appointment: %v", err)
+		http.Error(w, "Error deleting appointment", http.StatusInternalServerError)
 		return
 	}
 
-	// Redirect to the appointments page after deletion
-	http.Redirect(w, r, "/appointments", http.StatusSeeOther)
+	// Redirect to the appointments page or a confirmation page
+	http.Redirect(w, r, "/view_appointments", http.StatusSeeOther)
 }
-*/
+
+// UpdateAppointment handles both displaying the update form (GET) and updating the appointment (POST)
+func UpdateAppointment(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	// If it's a GET request, render the update form with appointment details
+	if r.Method == http.MethodGet {
+		// Retrieve the appointmentID from the cookie
+		cookie, err := r.Cookie("appointmentID")
+		if err != nil || cookie.Value == "" {
+			log.Println("Error retrieving appointmentID cookie:", err)
+			http.Error(w, "Appointment not selected", http.StatusBadRequest)
+			return
+		}
+
+		// Convert the appointmentID from string to int
+		appointmentID, err := strconv.Atoi(cookie.Value)
+		if err != nil {
+			log.Printf("Error converting appointmentID to int: %v", err)
+			http.Error(w, "Invalid appointment ID", http.StatusBadRequest)
+			return
+		}
+
+		log.Printf("Retrieved appointmentID: %d", appointmentID)
+
+		// Fetch the current appointment details from the database
+		appointment, err := model.GetAppointmentByID(db, appointmentID)
+		if err != nil {
+			log.Printf("Error retrieving appointment from database: %v", err)
+			http.Error(w, "Appointment not found", http.StatusInternalServerError)
+			return
+		}
+
+		log.Printf("Retrieved appointment details: %+v", appointment) // Log the appointment details
+
+		// Parse the template for the update page
+		tmpl, err := template.ParseFiles("view/updateAppointment.html")
+		if err != nil {
+			log.Printf("Error parsing template: %v", err)
+			http.Error(w, "Error parsing template", http.StatusInternalServerError)
+			return
+		}
+
+		// Pass the appointment data to the template and render it
+		err = tmpl.Execute(w, map[string]interface{}{
+			"Appointment": appointment,
+		})
+		if err != nil {
+			log.Printf("Error executing template: %v", err)
+			http.Error(w, "Error rendering page", http.StatusInternalServerError)
+			return
+		}
+
+	} else if r.Method == http.MethodPost {
+		// If it's a POST request, update the appointment in the database
+		// Retrieve the appointmentID from the cookie
+		cookie, err := r.Cookie("appointmentID")
+		if err != nil || cookie.Value == "" {
+			log.Println("Error retrieving appointmentID cookie:", err)
+			http.Error(w, "Appointment not selected", http.StatusBadRequest)
+			return
+		}
+		appointmentID := cookie.Value
+		log.Printf("Retrieved appointmentID: %s", appointmentID)
+
+		// Retrieve the updated date and time from the form
+		appointmentDate := r.FormValue("appointmentDate")
+		appointmentTime := r.FormValue("appointmentTime")
+
+		// Combine date and time into a single datetime
+		combinedDateTime := appointmentDate + " " + appointmentTime
+
+		// Parse the combined date and time into a Go time.Time object
+		appointmentDateTime, err := time.Parse("2006-01-02 15:04", combinedDateTime)
+		if err != nil {
+			log.Printf("Error parsing appointment date/time: %v", err)
+			http.Error(w, "Invalid date or time format", http.StatusBadRequest)
+			return
+		}
+
+		// Update the appointment in the database
+		err = model.UpdateAppointment(db, appointmentID, appointmentDateTime)
+		if err != nil {
+			log.Printf("Error updating appointment: %v", err)
+			http.Error(w, "Error updating appointment", http.StatusInternalServerError)
+			return
+		}
+
+		// Clear the appointmentID cookie after the update
+		http.SetCookie(w, &http.Cookie{
+			Name:    "appointmentID",
+			Value:   "",
+			Expires: time.Now().Add(-time.Hour), // Expire the cookie
+			Path:    "/",
+		})
+
+		// Redirect to the appointments page after update
+		http.Redirect(w, r, "/view_appointments", http.StatusSeeOther)
+	}
+}

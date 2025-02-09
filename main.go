@@ -145,6 +145,12 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/confirm-appointment", func(w http.ResponseWriter, r *http.Request) {
 		controller.ConfirmAppointment(w, r, db)
 	})
+	mux.HandleFunc("/delete-appointment", func(w http.ResponseWriter, r *http.Request) {
+		controller.DeleteAppointment(w, r, db)
+	})
+	mux.HandleFunc("/update-appointment", func(w http.ResponseWriter, r *http.Request) {
+		controller.UpdateAppointment(w, r, db)
+	})
 
 	// Clinic Service
 	mux.HandleFunc("/clinics", func(w http.ResponseWriter, r *http.Request) {

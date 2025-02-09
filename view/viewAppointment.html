@@ -103,10 +103,17 @@
             cursor: pointer;
             margin-top: 10px;
             border-radius: 5px;
+            width: 200px; /* Ensure buttons are large enough to fit text */
         }
 
         .action-button:hover {
             background-color: #ffb700; /* Darker yellow on hover */
+        }
+
+        /* Center action buttons */
+        td button {
+            display: block;
+            margin: 10px auto; /* Center the buttons */
         }
 
     </style>
@@ -133,9 +140,9 @@
                     <td>{{.ClinicName}}</td>
                     <td>
                         <!-- Update Button with Confirmation Dialog -->
-                        <button class="action-button" onclick="confirmUpdate({{.ID}})">Update</button>
+                        <button class="action-button" onclick="confirmUpdate({{.AppointmentID}})">Update</button>
                         <!-- Delete Button with Confirmation -->
-                        <button class="action-button" onclick="confirmDelete({{.ID}})">Delete</button>
+                        <button class="action-button" onclick="confirmDelete({{.AppointmentID}})">Delete</button>
                     </td>
                 </tr>
             {{end}}
@@ -151,19 +158,25 @@
 </form>
 
 <script>
-    // Confirm Update Appointment
-    function confirmUpdate(appointmentID) {
-        const confirmation = confirm("Are you sure you want to update this appointment?");
-        if (confirmation) {
-            window.location.href = `/update-appointment/${appointmentID}`;
-        }
-    }
-
-    // Confirm Delete Appointment
+        // Function to set a cookie and redirect for deleting an appointment
     function confirmDelete(appointmentID) {
         const confirmation = confirm("Are you sure you want to delete this appointment?");
         if (confirmation) {
-            window.location.href = `/delete-appointment/${appointmentID}`;
+            // Set the selected appointment ID in a cookie
+            document.cookie = "appointmentID=" + appointmentID + "; path=/";  // Changed cookie name to 'appointmentID'
+            // Redirect to the delete handler
+            window.location.href = "/delete-appointment";
+        }
+    }
+
+     // Function to handle updating the appointment
+     function confirmUpdate(appointmentID) {
+        const confirmation = confirm("Are you sure you want to update this appointment?");
+        if (confirmation) {
+            // Set the selected appointment ID in a cookie for the update operation
+            document.cookie = "appointmentID=" + appointmentID + "; path=/";  // Set cookie for updating appointment
+            // Redirect to the update appointment page
+            window.location.href = "/update-appointment";  // Update route without appointmentID in URL
         }
     }
 </script>

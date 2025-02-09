@@ -4,12 +4,12 @@ CREATE DATABASE ElderlyAssessmentDB;
 */
 
 USE ElderlyAssessmentDB;
-/*
+
 SET SQL_SAFE_UPDATES = 0;
 -- Delete all rows using a WHERE clause with a key column (e.g., TimeslotID)
-DELETE FROM Timeslot;
+DELETE FROM Clinic;
 SET SQL_SAFE_UPDATES = 1;
-*/
+
 /*
 -- User Table
 CREATE TABLE User (
@@ -103,6 +103,8 @@ VALUES
 (1, '2025-03-01 11:00:00', 'Scheduled', 'Moderate', NULL, 2, 2), -- Links to Timeslot 2 (FamilyCare Medical)
 (1, '2025-03-01 14:00:00', 'Scheduled', 'Low', NULL, 3, 3),  -- Links to Timeslot 3 (Downtown Dental)
 (1, '2025-03-01 15:00:00', 'Scheduled', 'Urgent', NULL, 4, 4); -- Links to Timeslot 4 (GoodLife Clinic)
+*/
+
 
 -- Insert new clinic locations
 INSERT INTO Clinic (name, address, latitude, longitude, contact_no) VALUES
@@ -116,7 +118,7 @@ INSERT INTO Clinic (name, address, latitude, longitude, contact_no) VALUES
 ('Mandarin Medical Centre', '66 Jalan Jurong Kechil', 1.3400, 103.7720, '+65 6345 6789'),
 ('Cheong Medical Clinic', '76 Jalan Jurong Kechil', 1.3410, 103.7710, '+65 6456 7890'),
 ('Bukit Timah Nam Sang Clinic', '80 Jalan Jurong Kechil', 1.3420, 103.7700, '+65 6567 8901');
-
+/*
 -- Insert new 1-hour timeslots with SGT times and link to clinics
 INSERT INTO Timeslot (StartTime, EndTime, ClinicID)
 VALUES
@@ -125,7 +127,9 @@ VALUES
 ('2025-03-01 06:00:00', '2025-03-01 07:00:00', 3),  -- Downtown Dental
 ('2025-03-01 07:00:00', '2025-03-01 08:00:00', 4);  -- GoodLife Clinic
 */
-
+/*
+ALTER TABLE Clinic ALTER COLUMN distance SET DEFAULT 0;
+*/
 
 -- Select data for validation
 SELECT * FROM User;
