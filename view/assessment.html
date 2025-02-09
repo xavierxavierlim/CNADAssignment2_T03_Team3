@@ -15,7 +15,7 @@
         }
 
         header {
-            background-color: rgb(39, 69, 104);
+            background-color: rgb(39, 69, 104); /* Professional blue color */
             color: white;
             padding: 20px;
             display: flex;
@@ -24,20 +24,21 @@
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
 
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
         nav a {
             color: white;
             margin: 0 15px;
             text-decoration: none;
-            font-size: 18px; /* Increased font size */
+            font-size: 16px;
         }
 
         nav a:hover {
             text-decoration: underline;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 30px; /* Larger header */
+            font-weight: bold;
         }
 
         .container {
@@ -141,6 +142,7 @@
             <a href="/profile">Profile</a>
             <a href="/assessment">Assessment</a>
             <a href="/assessmenthistory">Assessment History</a>
+            <a href="/view_appointments">Appointments</a>
             <a href="/logout">Logout</a>
         </nav>
     </header>

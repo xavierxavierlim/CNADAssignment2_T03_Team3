@@ -486,6 +486,20 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 		MaxAge: -1,
 	})
 
+	http.SetCookie(w, &http.Cookie{
+		Name:   "averageScore",
+		Value:  "",
+		Path:   "/",
+		MaxAge: -1,
+	})
+
+	http.SetCookie(w, &http.Cookie{
+		Name:   "message",
+		Value:  "",
+		Path:   "/",
+		MaxAge: -1,
+	})
+
 	// Redirect to login page
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }

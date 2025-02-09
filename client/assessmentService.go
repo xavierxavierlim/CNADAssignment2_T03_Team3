@@ -146,17 +146,15 @@ func AssessmentResultHandler(w http.ResponseWriter, r *http.Request, db *sql.DB)
 			Name:     "averageScore",
 			Value:    averageScoreStr,
 			Path:     "/",
-			Expires:  time.Time{}.AddDate(1000, 0, 0), // Expires 1000 years from now (basically forever)
-			HttpOnly: true,                            // Prevents JavaScript access for security
+			HttpOnly: true, // Prevents JavaScript access for security
 		})
 
 		// Set the low score message cookie (if applicable)
 		if averageScore > 0 && averageScore < 4 {
 			http.SetCookie(w, &http.Cookie{
 				Name:     "message",
-				Value:    "Based on your most recent assessment, please consider seeking further assessment at a nearby clinic.",
+				Value:    "Please consider seeking further assessment at a nearby clinic.",
 				Path:     "/",
-				Expires:  time.Time{}.AddDate(1000, 0, 0), // Expires 1000 years from now (basically forever)
 				HttpOnly: true,
 			})
 			http.Redirect(w, r, "/avail_timeslots", http.StatusSeeOther)
@@ -166,9 +164,8 @@ func AssessmentResultHandler(w http.ResponseWriter, r *http.Request, db *sql.DB)
 			// Delete the lowScoreMessage cookie by setting an expired date
 			http.SetCookie(w, &http.Cookie{
 				Name:     "message",
-				Value:    "Based on your most recent assessment, you are doing well physically! Keep it up! :)",
+				Value:    "You are doing well physically! Keep it up! :)",
 				Path:     "/",
-				Expires:  time.Time{}.AddDate(1000, 0, 0), // Expires 1000 years from now (basically forever)
 				HttpOnly: true,
 			})
 		}
