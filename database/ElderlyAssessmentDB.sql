@@ -107,7 +107,7 @@ VALUES
 SELECT AppointmentID, UserID, AppointmentDate, Status, Priority, AssessmentResultID FROM Appointment WHERE UserID = 3;
 
 
-
+/*
 -- Insert new clinic locations
 INSERT INTO Clinic (name, address, latitude, longitude, contact_no) VALUES
 ('HealthCare Clinic', '123 Wellness St, Singapore', 1.3521, 103.8198, '+65 6123 4567'),
@@ -120,7 +120,7 @@ INSERT INTO Clinic (name, address, latitude, longitude, contact_no) VALUES
 ('Mandarin Medical Centre', '66 Jalan Jurong Kechil', 1.3400, 103.7720, '+65 6345 6789'),
 ('Cheong Medical Clinic', '76 Jalan Jurong Kechil', 1.3410, 103.7710, '+65 6456 7890'),
 ('Bukit Timah Nam Sang Clinic', '80 Jalan Jurong Kechil', 1.3420, 103.7700, '+65 6567 8901');
-
+*/
 -- Insert new 1-hour timeslots with SGT times and link to clinics
 INSERT INTO Timeslot (StartTime, EndTime, ClinicID)
 VALUES
