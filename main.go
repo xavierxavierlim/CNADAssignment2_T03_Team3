@@ -116,6 +116,9 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/profile", func(w http.ResponseWriter, r *http.Request) {
 		controller.ProfileHandler(w, r, db)
 	})
+	mux.HandleFunc("/profileUpdateSuccessHandler", func(w http.ResponseWriter, r *http.Request) {
+		controller.ProfileUpdateSuccessHandler(w, r)
+	})
 
 	mux.HandleFunc("/logout", func(w http.ResponseWriter, r *http.Request) {
 		controller.LogoutHandler(w, r)

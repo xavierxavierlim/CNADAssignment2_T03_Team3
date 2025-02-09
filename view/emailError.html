@@ -10,10 +10,13 @@
             background-color: #f4f4f9;
             margin: 0;
             padding: 0;
-            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh; /* Full height */
         }
         .container {
-            margin-top: 100px;
+            text-align: center;
         }
         .message {
             font-size: 30px;
@@ -24,10 +27,25 @@
             color: #1b5da3;
             font-size: 20px;
         }
+        dotlottie-player {
+            display: block;
+            margin: 0 auto; /* Center horizontally */
+            width: 300px;
+            height: 300px;
+        }
     </style>
 </head>
 <body>
+    <script src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs" type="module"></script>
+
     <div class="container">
+        <dotlottie-player 
+            src="https://lottie.host/a44e8f1c-8978-4159-972b-9f2ccc6a0bc2/4eM48pf6G0.lottie" 
+            background="transparent" 
+            speed="1" 
+            autoplay>
+        </dotlottie-player>
+        
         <p class="message">Failed to send verification email. Please try again later.</p>
         <a href="/register">Go back to registration</a>
     </div>

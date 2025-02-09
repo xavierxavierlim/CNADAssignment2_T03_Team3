@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Reset Successful</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh; /* Ensures the content is centered on the screen */
+        }
+        .container {
+            text-align: center;
+        }
+        .animation-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px; /* Adds spacing between animation and text */
+        }
+        .message {
+            font-size: 30px;
+            color: rgb(6, 80, 6);
+        }
+        a {
+            text-decoration: none;
+            color: #1b5da3;
+            font-size: 20px;
+        }
+        /* Adjust the animation size */
+        dotlottie-player {
+            width: 200px;
+            height: 200px;
+        }
+    </style>
+</head>
+<body>
+    <script src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs" type="module"></script>
+
+    <div class="container">
+        <!-- Lottie Tick Animation Centered -->
+        <div class="animation-container">
+            <dotlottie-player 
+                src="https://lottie.host/20748d87-6dc0-44e7-a43a-329aa402f284/0ya9B8rkDp.lottie" 
+                background="transparent" 
+                speed="1" 
+                autoplay>
+            </dotlottie-player>
+        </div>
+        
+        <p class="message">Profile update successful! You can login again.</p>
+        <a href="/login">Click here to login</a>
+    </div>
+</body>
+</html>

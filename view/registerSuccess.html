@@ -10,26 +10,56 @@
             background-color: #f4f4f9;
             margin: 0;
             padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh; /* Make the page full height */
             text-align: center;
         }
+
         .container {
-            margin-top: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
         }
+
         .message {
             font-size: 30px;
             color: rgb(6, 80, 6);
+            margin-top: 20px; /* Add spacing between tick and text */
         }
-        a {
+
+        p {
             text-decoration: none;
-            color: #1b5da3;
-            font-size: 16px;
+            color: black;
+            font-size: 20px;
+        }
+
+        /* Adjust the animation size */
+        dotlottie-player {
+            width: 200px;
+            height: 200px;
         }
     </style>
 </head>
 <body>
+
+    <script src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs" type="module"></script>
+
     <div class="container">
+        <!-- Lottie Tick Animation -->
+        <dotlottie-player 
+            src="https://lottie.host/20748d87-6dc0-44e7-a43a-329aa402f284/0ya9B8rkDp.lottie" 
+            background="transparent" 
+            speed="1" 
+            autoplay>
+        </dotlottie-player>
+
+        <!-- Success Message -->
         <p class="message">Registration successful! Please check your email to verify your account.</p>
         <p>You can close this window</p>
     </div>
+
 </body>
 </html>

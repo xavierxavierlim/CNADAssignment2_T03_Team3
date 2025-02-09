@@ -167,6 +167,12 @@ func isValidPassword(password string) bool {
 	return len(password) >= 8 // Add more complexity checks if needed
 }
 
+// isValidContact checks if the contact number contains exactly 8 digits
+func isValidContact(contact string) bool {
+	re := regexp.MustCompile(`^\d{8}$`) // Matches exactly 8 digits
+	return re.MatchString(contact)
+}
+
 // registerHandler handles both GET and POST requests for user registration
 func RegisterHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	// If the method is GET, serve the registration page
@@ -212,7 +218,19 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 				http.Error(w, "Failed to update token", http.StatusInternalServerError)
 				return
 			}
-			sendVerificationEmail(email, newToken)
+			if sendVerificationEmail(email, newToken) != nil { // Check if sending email failed
+				log.Printf("Error sending email: %v\n", err) // Log the error
+
+				// Render email error page
+				tmpl, err := template.ParseFiles("view/emailError.html")
+				if err != nil {
+					log.Printf("Template parsing error: %v\n", err)
+					http.Error(w, "Internal server error.", http.StatusInternalServerError)
+					return
+				}
+				tmpl.Execute(w, nil)
+				return
+			}
 			// Render success page
 			tmpl, err := template.ParseFiles("view/registerSuccess.html")
 			if err != nil {
@@ -250,6 +268,11 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		// Validate email format
 		if !isValidEmail(email) {
 			renderError(w, "Invalid email format.")
+			return
+		}
+		// Validate contact number (must be exactly 8 digits)
+		if !isValidContact(contact) {
+			renderError(w, "Invalid contact number. It must be exactly 8 digits and contain only numbers.")
 			return
 		}
 
@@ -546,7 +569,21 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "Invalid email address.")
 			return
 		}
-
+		// Validate contact number (must be exactly 8 digits and numeric)
+		if !isValidContact(newContactNo) {
+			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "Contact number must be exactly 8 digits.")
+			return
+		}
+		// Check if contact number is already registered (except for current user)
+		contactExists, err := model.CheckIfContactExists(db, newContactNo)
+		if err != nil {
+			http.Error(w, "Database error", http.StatusInternalServerError)
+			return
+		}
+		if contactExists {
+			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "Contact number is already registered.")
+			return
+		}
 		// Validate password if changed
 		if newPassword != "" && !isValidPassword(newPassword) {
 			renderProfileError(w, newUsername, newEmail, newDOB, newContactNo, "New password must be at least 8 characters long.")
@@ -601,8 +638,29 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 			Expires: time.Now().Add(-time.Hour),
 			Path:    "/",
 		})
+		//if profile updated successfully, render the success page
+		tmpl, err := template.ParseFiles("view/profileUpdateSuccess.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, nil)
+		return
+	}
+}
 
-		http.Redirect(w, r, "/login?message=Profile updated successfully. Please log in again.", http.StatusSeeOther)
+// render the profileUpdateSuccess page
+func ProfileUpdateSuccessHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		tmpl, err := template.ParseFiles("view/profileUpdateSuccess.html")
+		if err != nil {
+			log.Printf("Template parsing error: %v\n", err)
+			http.Error(w, "Internal server error.", http.StatusInternalServerError)
+			return
+		}
+		tmpl.Execute(w, nil)
+		return
 	}
 }
 
