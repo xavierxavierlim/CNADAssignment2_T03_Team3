@@ -3,53 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Car Rental System</title>
+    <title>Care Connect</title>
     <style>
+        /* Reset body and center everything */
         body {
             font-family: Arial, sans-serif;
-            background-color: #f8f8f8; /* Light gray for better contrast */
+            background-color: #f4f4f4;
             margin: 0;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
-            color: #333; /* Dark text for better visibility */
+            text-align: center;
+            color: #333;
         }
 
+        /* Container box */
         .container {
-            text-align: center;
             background-color: white;
-            padding: 50px;
+            padding: 60px;
             border-radius: 12px;
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 500px;
+            width: 90%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Ensures buttons are centered */
         }
 
+        /* Heading */
         h1 {
-            font-size: 40px; /* Larger heading for better readability */
-            color: #000000; /* Black color for high contrast */
-            margin-bottom: 25px;
+            font-size: 42px;
+            color: #00274D;
             font-weight: bold;
+            margin-bottom: 20px;
         }
 
+        /* Subtitle */
         p {
-            font-size: 18px; /* Larger font size for description */
-            color: #555; /* Slightly lighter text for description */
-            margin-bottom: 35px;
+            font-size: 22px;
+            color: #555;
+            margin-bottom: 40px;
         }
 
+        /* Center button group */
         .button-group {
             display: flex;
-            justify-content: center;
-            gap: 25px;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            align-items: center;
         }
 
+        /* Buttons */
         button {
-            padding: 18px 30px;
-            font-size: 20px; /* Larger text on buttons */
+            padding: 20px 40px;
+            font-size: 24px;
             color: white;
-            background-color: #0056b3; /* Strong blue for high contrast */
+            width: 100%;
+            max-width: 400px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
@@ -57,34 +69,40 @@
             font-weight: bold;
         }
 
-        button:hover {
-            background-color: #003e7d; /* Darker blue on hover */
-        }
-
+        /* Register button */
         .register {
-            background-color: #003e7d; /* Green for register button */
+            background-color: #007BFF;
         }
 
         .register:hover {
-            background-color: #218838; /* Darker green on hover */
+            background-color: #0056b3;
         }
 
+        /* Login button */
         .login {
-            background-color: #003e7d; /* Yellow for login button */
+            background-color: #28A745;
         }
 
         .login:hover {
-            background-color: #218838; /* Darker yellow on hover */
+            background-color: #1e7e34;
+        }
+
+        /* Responsive design for smaller screens */
+        @media (max-width: 768px) {
+            button {
+                font-size: 26px;
+                padding: 24px;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Welcome to ElderCare</h1>
-        <p>Self-Assessment for the Elderly.</p>
+        <h1>Welcome to Care Connect</h1>
+        <p>Your Health, Your Way – Simple & Accessible</p>
         <div class="button-group">
-            <button class="register" onclick="location.href='/register'">Register</button>
-            <button class="login" onclick="location.href='/login'">Login</button>
+            <button class="register" onclick="location.href='/register'">📝 Register</button>
+            <button class="login" onclick="location.href='/login'">🔑 Login</button>
         </div>
     </div>
 </body>

@@ -3,167 +3,196 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ElderCare</title>
+    <title>CareConnect</title>
     
     <style>
-        /* Global Styles */
-        body {
-            font-family: 'Arial', sans-serif;
-            background-color: #f4f4f4; /* Light gray background */
-            margin: 0;
-            color: #333; /* Dark text for readability */
-        }
+    /* Global Styles */
 
-        header {
-            background-color: rgb(39, 69, 104); /* Professional blue color */
-            color: white;
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
+    body {
+        font-family: 'Arial', sans-serif;
+        background-color: #FDF6E3; /* Warm beige background */
+        margin: 0;
+        color: #333;
+        text-align: center;
+    }
 
-        header h1 {
-            margin: 0;
-            font-size: 24px;
-        }
+    /* Header */
+    header {
+        background-color: #2B6CB0; /* Dark blue for contrast */
+        color: white;
+        padding: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 28px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
 
-        nav a {
-            color: white;
-            margin: 0 15px;
-            text-decoration: none;
-            font-size: 16px;
-        }
+    header h1 {
+        margin: 0;
+        font-size: 42px;
+    }
 
-        nav a:hover {
-            text-decoration: underline;
-            font-weight: bold;
-        }
+    nav a {
+        color: white;
+        margin: 0 25px;
+        text-decoration: none;
+        font-size: 26px;
+        font-weight: bold;
+    }
 
-        /* Welcome Section */
-        .welcome {
-            background-color: #2b425c; /* Lighter blue for contrast */
-            color: white;
-            text-align: center;
-            padding: 80px 20px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
+    nav a:hover {
+        text-decoration: underline;
+    }
 
-        .welcome h2 {
-            margin: 0;
-            font-size: 36px;
-        }
+    /* Welcome Section */
+    .welcome {
+        background-color: #3B82F6; /* Soft blue */
+        color: white;
+        padding: 70px 20px;
+        font-size: 28px;
+        border-radius: 10px;
+        margin: 20px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
 
-        .welcome p {
-            margin: 15px 0;
-            font-size: 18px;
-        }
+    .welcome h2 {
+        font-size: 48px;
+        color: white;
+    }
 
-        /* Dashboard Layout */
-        .dashboard {
-            padding: 40px 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+    .welcome p {
+        font-size: 28px;
+    }
 
-        .dashboard h3 {
-            color: #333;
-            font-size: 24px;
-            margin-bottom: 30px;
-            text-align: center;
-        }
+    /* Dashboard */
+    .dashboard {
+        padding: 50px;
+        max-width: 1100px;
+        margin: auto;
+    }
 
-        /* Section Styles */
-        .section {
-            background: white;
-            padding: 25px;
-            margin-bottom: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
+    .dashboard h3 {
+        font-size: 38px;
+        color: #2B6CB0;
+        margin-bottom: 30px;
+    }
 
-        .section h4 {
-            margin: 0 0 15px;
-            font-size: 20px;
-            color: #005B7F; /* Blue color for headings */
-            font-weight: bold;
-        }
+    /* Section Styling */
+    .section {
+        background: white;
+        padding: 40px;
+        margin-bottom: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        font-size: 28px;
+    }
 
-        .section p {
-            font-size: 16px;
-            color: #555;
-            margin-bottom: 15px;
-        }
+    .section h4 {
+        font-size: 32px;
+        color: #2B6CB0;
+    }
 
-        /* Button Styles */
-        .btn {
-            display: inline-block;
-            background-color: #004494; /* Professional blue button */
-            color: white;
-            padding: 12px 20px;
-            border-radius: 5px;
-            text-decoration: none;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
+    .section p {
+        font-size: 26px;
+        color: #555;
+        margin-bottom: 20px;
+    }
 
-        .btn:hover {
-            background-color: #003377; /* Darker blue on hover */
-        }
+    /* Buttons */
+    .btn {
+        display: inline-block;
+        background-color: #6BAED6; /* Light blue */
+        color: black;
+        padding: 24px 50px;
+        border-radius: 12px;
+        font-size: 28px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        text-decoration: none;
+        font-weight: bold;
+    }
 
-        footer {
-            text-align: center;
-            padding: 20px;
-            background-color: #004494; /* Matching footer color */
-            color: white;
-            font-size: 14px;
-            position: fixed;
-            bottom: 0;
-            width: 100%;
-        }
-        /* Translation Section */
-        #translate-container {
-            text-align: center;
-            background-color: #ffffff; /* Light background for better contrast */
-            padding: 15px;
-            margin: 10px auto;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            width: fit-content; /* Adjust width based on content */
-        }
+    .btn:hover {
+        background-color: #5A97C2; /* Slightly darker blue */
+    }
 
-        /* Label for Language Selection */
-        #translate-container p {
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 5px;
-        }
+    /* Find Nearest Clinics */
+    h2 {
+        font-size: 38px;
+        color: #2B6CB0;
+        margin-top: 40px;
+    }
 
-        /* Make the dropdown larger */
-        .goog-te-gadget select {
-            font-size: 16px !important;
-            padding: 8px !important;
-            border-radius: 5px !important;
-            background: white !important;
-            color: black !important;
-            border: 1px solid #ccc !important;
-        }
+    p#loading {
+        font-size: 26px;
+        color: #555;
+        margin-bottom: 20px;
+    }
+
+    /* Clinic Table */
+    table {
+        width: 90%;
+        max-width: 1000px;
+        margin: 30px auto;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    th, td {
+        padding: 25px;
+        text-align: left;
+        font-size: 28px;
+        border-bottom: 2px solid #ddd;
+    }
+
+    th {
+        background-color: #2B6CB0;
+        color: white;
+    }
+
+    /* Book Button */
+    .book-btn {
+        background-color: #F4A261; /* Warm orange */
+        color: white;
+        padding: 20px 40px;
+        font-size: 28px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .book-btn:hover {
+        background-color: #E76F51;
+    }
+
+    /* Footer */
+    footer {
+        text-align: center;
+        padding: 30px;
+        background-color: #2B6CB0;
+        color: white;
+        font-size: 28px;
+        position: relative;
+        bottom: 0;
+        width: 100%;
+        margin-top: 40px;
+    }
 
     </style>
 </head>
 <body>
     <!-- Header -->
     <header>
-        <h1>ElderCare</h1>
+        <h1>CareConnect</h1>
         <nav>
-            <a href="/home">Home</a>
             <a href="/profile">Profile</a>
             <a href="/assessment">Assessment</a>
-            <a href="/assessmenthistory">Assessment History</a>
-            <a href="/view_appointments">Appointments</a>
+            <a href="/assessmenthistory">History</a>
             <a href="/logout">Logout</a>
         </nav>
     </header>
@@ -171,17 +200,11 @@
     <!-- Welcome Section -->
     <div class="welcome">
         <h2>Welcome, {{.Username}}!</h2>
-        <p>Your friendly self-assessment platform.</p>
-
+        <p>Your health, your way – Easy & Accessible.</p>
         <p><a href="/avail_timeslots"><b>{{.Message}}</b></a></p>
     </div>
-    
-    <!-- Google Translate Section (Moved for Visibility) -->
-    <div id="translate-container">
-        <p>Select Language:</p>
-        <div id="google_translate_element"></div>
-    </div>
 
+    <!-- Find Nearest Clinics -->
     <h2>Find the Nearest Clinics</h2>
     <p id="loading">Detecting your location and finding clinics...</p>
 
@@ -195,9 +218,7 @@
                 <th>Action</th>
             </tr>
         </thead>
-        <tbody id="clinicsTableBody">
-            <!-- Clinics will be inserted dynamically here -->
-        </tbody>
+        <tbody id="clinicsTableBody"></tbody>
     </table>
 
     <script>
@@ -205,7 +226,6 @@
             getNearestClinics();
         });
 
-        // Function to fetch the nearest clinics based on user's location
         function getNearestClinics() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
@@ -213,40 +233,33 @@
                         let userLat = position.coords.latitude;
                         let userLng = position.coords.longitude;
 
-                        console.log(`User Location: ${userLat}, ${userLng}`);
-
-                        // Call API to get nearest clinics
                         fetch(`/getNearestClinics?lat=${userLat}&lng=${userLng}`)
                             .then(response => response.json())
                             .then(data => {
-                                console.log("Nearest Clinics Data:", data);
                                 displayClinics(data);
-                                storeClinicInCookie(data);
                             })
                             .catch(error => {
-                                console.error("Error fetching nearest clinics:", error);
+                                console.error("Error fetching clinics:", error);
                                 document.getElementById("loading").innerHTML = "Failed to load clinics.";
                             });
                     },
                     (error) => {
-                        console.error("Error getting user location:", error);
                         alert("Please allow location access to find nearby clinics.");
                     },
                     { enableHighAccuracy: true, maximumAge: 0 }
                 );
             } else {
-                alert("Geolocation is not supported by your browser.");
+                alert("Geolocation is not supported.");
             }
         }
 
-        // Function to display clinics in a table
         function displayClinics(clinics) {
-            let clinicsTable = document.getElementById("clinicsTableBody");
-            clinicsTable.innerHTML = ""; // Clear previous data
+            let tableBody = document.getElementById("clinicsTableBody");
+            tableBody.innerHTML = "";
             document.getElementById("loading").style.display = "none";
 
             if (clinics.length === 0) {
-                clinicsTable.innerHTML = "<tr><td colspan='5'>No nearby clinics found.</td></tr>";
+                tableBody.innerHTML = "<tr><td colspan='5'>No nearby clinics found.</td></tr>";
                 return;
             }
 
@@ -258,29 +271,27 @@
                         <td>${clinic.address}</td>
                         <td>${clinic.distance.toFixed(2)} km</td>
                         <td>
-                            <button class="book-btn" onclick="selectClinic(${clinic.id})">Book Appointment</button>
+                            <button class="book-btn" onclick="selectClinic(${clinic.id})">Book</button>
                         </td>
                     </tr>
                 `;
-                clinicsTable.innerHTML += row;
+                tableBody.innerHTML += row;
             });
         }
-
     </script>
 
-
-    <!-- Dashboard Content -->
+    <!-- Dashboard -->
     <div class="dashboard">
         <h3>Dashboard</h3>
 
         <div class="section">
             <h4>Assessment</h4>
-            <p>Take a short questionaire to check your physical well-being.</p> 
+            <p>Take a short questionnaire to check your physical well-being.</p>
             <a href="/assessment" class="btn">Take Assessment</a>
         </div>
 
         <div class="section">
-            <h4>Assessment Results History</h4>
+            <h4>Assessment History</h4>
             <p>View your past assessment results.</p>
             <a href="/assessmenthistory" class="btn">View Assessment History</a>
         </div>
@@ -299,15 +310,6 @@
     </div>
 
     <!-- Footer -->
-    <footer>
-        &copy; 2024 ElderCare. All rights reserved.
-    </footer>
-    <script type="text/javascript">
-        function googleTranslateElementInit() {
-            new google.translate.TranslateElement({pageLanguage: 'en'}, 'google_translate_element');
-        }
-    </script>
-    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-    
+    <footer>&copy; 2024 ElderCare. All rights reserved.</footer>
 </body>
 </html>

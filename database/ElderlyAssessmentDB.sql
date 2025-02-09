@@ -50,15 +50,14 @@ CREATE TABLE AssessmentResult (
     FOREIGN KEY (AssessmentID) REFERENCES Assessment(AssessmentID) ON DELETE CASCADE
 );
 
-CREATE TABLE Clinic (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
+CREATE TABLE Clinic (    
+	id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,    
     address VARCHAR(255) NOT NULL,
-    latitude DECIMAL(10, 7) NOT NULL,
+    latitude DECIMAL(10, 7) NOT NULL,    
     longitude DECIMAL(10, 7) NOT NULL,
-    contact_no VARCHAR(20) NOT NULL,
-    distance float
-    
+    contact_no VARCHAR(20) NOT NULL,    
+    distance FLOAT DEFAULT 0  
 );
 
 -- Timeslot Table (with ClinicID foreign key)
