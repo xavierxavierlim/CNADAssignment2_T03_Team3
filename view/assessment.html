@@ -170,11 +170,11 @@
     <header>
         <h1 style="color:white">Assessment</h1>
         <nav>
-            <a href="/home">Home</a>
-            <a href="/profile">Profile</a>
-            <a href="/assessmenthistory">History</a>
-            <a href="/view_appointments">Appointments</a>
-            <a href="/logout">Logout</a>
+            <a href="http://localhost:8080/home">Home</a>
+            <a href="http://localhost:8080/profile">Profile</a>
+            <a href="http://localhost:8081/assessmenthistory">History</a>
+            <a href="http://localhost:8082/view_appointments">Appointments</a>
+            <a href="http://localhost:8080/logout">Logout</a>
         </nav>
     </header>
 
@@ -191,7 +191,7 @@
             If you are unsure how to perform certain exercises, check out the guide provided below.
         </div>
 
-        <form id="assessmentForm" action="/assessmentresult" method="POST">
+        <form id="assessmentForm" action="http://localhost:8081/assessmentresult" method="POST">
             <div id="questionContainer">
                 {{range $index, $assessment := .Assessments}}
                 <div class="question {{if eq $index 0}}active{{end}}">

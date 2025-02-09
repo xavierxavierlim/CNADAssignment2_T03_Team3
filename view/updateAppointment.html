@@ -86,7 +86,7 @@
 <h2>Update Appointment</h2>
 
 <div class="form-container">
-    <form method="POST" action="/update-appointment">
+    <form method="POST" action="http://localhost:8082/update-appointment">
         <!-- Hidden field to pass the appointmentID -->
         <input type="hidden" name="appointmentID" value="{{.Appointment.AppointmentID}}">
 
@@ -102,7 +102,7 @@
     </form>
 
     <!-- Back to Appointments -->
-    <form action="/view_appointments">
+    <form action="http://localhost:8082/view_appointments">
         <button type="submit" class="back-button">Back to Appointments</button>
     </form>
 </div>

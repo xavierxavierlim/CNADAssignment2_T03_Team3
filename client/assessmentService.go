@@ -175,7 +175,7 @@ func AssessmentResultHandler(w http.ResponseWriter, r *http.Request, db *sql.DB)
 
 		// Debugging: Log successful redirection
 		fmt.Println("All assessments inserted successfully. Redirecting to home.")
-		http.Redirect(w, r, "/home", http.StatusSeeOther)
+		http.Redirect(w, r, "http://localhost:8080/home", http.StatusSeeOther)
 	} else {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 	}

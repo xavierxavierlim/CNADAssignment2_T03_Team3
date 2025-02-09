@@ -132,6 +132,15 @@ func haversine(lat1, lon1, lat2, lon2 float64) float64 {
 }
 
 func GetNearestClinicsHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	w.Header().Set("Access-Control-Allow-Origin", "*") // Allow all origins
+	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+	if r.Method == "OPTIONS" {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
 	latStr := r.URL.Query().Get("lat")
 	lngStr := r.URL.Query().Get("lng")
 

@@ -191,9 +191,9 @@
         <h1>CareConnect</h1>
         <nav>
             <a href="/profile">Profile</a>
-            <a href="/assessment">Assessment</a>
-            <a href="/assessmenthistory">History</a>
-            <a href="/view_appointments">Appointment</a>
+            <a href="http://localhost:8081/assessment">Assessment</a>
+            <a href="http://localhost:8081/assessmenthistory">History</a>
+            <a href="http://localhost:8082/view_appointments">Appointment</a>
             <a href="/logout">Logout</a>
         </nav>
     </header>
@@ -202,7 +202,7 @@
     <div class="welcome">
         <h2>Welcome, {{.Username}}!</h2>
         <p>Your health, your way – Easy & Accessible.</p>
-        <p><a href="/avail_timeslots"><b>{{.Message}}</b></a></p>
+        <p><a href="http://localhost:8082/avail_timeslots"><b>{{.Message}}</b></a></p>
     </div>
 
     <!-- Find Nearest Clinics -->
@@ -234,7 +234,7 @@
                         let userLat = position.coords.latitude;
                         let userLng = position.coords.longitude;
 
-                        fetch(`/getNearestClinics?lat=${userLat}&lng=${userLng}`)
+                        fetch(`http://localhost:8083/getNearestClinics?lat=${userLat}&lng=${userLng}`)
                             .then(response => response.json())
                             .then(data => {
                                 displayClinics(data);
@@ -285,7 +285,7 @@
             document.cookie = `selected_clinic=${clinicId}; path=/`;
 
             // Redirect to the booking page and pass the clinic ID as a URL parameter
-            window.location.href = `/book-appointment?clinicID=${clinicId}`;
+            window.location.href = `http://localhost:8082/book-appointment?clinicID=${clinicId}`;
         }
     </script>
 
@@ -296,13 +296,13 @@
         <div class="section">
             <h4>Assessment</h4>
             <p>Take a short questionnaire to check your physical well-being.</p>
-            <a href="/assessment" class="btn">Take Assessment</a>
+            <a href="http://localhost:8081/assessment" class="btn">Take Assessment</a>
         </div>
 
         <div class="section">
             <h4>Assessment History</h4>
             <p>View your past assessment results.</p>
-            <a href="/assessmenthistory" class="btn">View Assessment History</a>
+            <a href="http://localhost:8081/assessmenthistory" class="btn">View Assessment History</a>
         </div>
 
         <div class="section">
@@ -314,7 +314,7 @@
         <div class="section">
             <h4>Appointments</h4>
             <p>View your past and upcoming appointments.</p>
-            <a href="/view_appointments" class="btn">Appointments</a>
+            <a href="http://localhost:8082/view_appointments" class="btn">Appointments</a>
         </div>
     </div>
 

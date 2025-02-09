@@ -1,7 +1,7 @@
 package main
 
 import (
-	controller "CNADAssignment2_T03_Team3/client" // Import controller package for handling HTTP requests
+	controller "CNADAssignment2_T03_Team3/client"
 	"database/sql"
 	"fmt"
 	"log"
@@ -9,48 +9,60 @@ import (
 	"os"
 	"time"
 
-	_ "github.com/go-sql-driver/mysql" // MySQL driver for database interaction
+	_ "github.com/go-sql-driver/mysql"
 	"github.com/gorilla/sessions"
-	"github.com/joho/godotenv" // Package to load environment variables from a .env file
+	"github.com/joho/godotenv"
 )
 
 var store = sessions.NewCookieStore([]byte("your-secret-key"))
 
 func main() {
-	// Load environment variables from a .env file for configuration management
+	// Load environment variables
 	err := godotenv.Load()
 	if err != nil {
 		fmt.Println("Error loading .env")
-		return // Exit if .env file is not found or cannot be loaded
+		return
 	}
 
-	// Get database connection details from environment variables
+	// Get database credentials from environment variables
 	dbUser, dbPassword, dbHost, dbName := os.Getenv("DB_USER"), os.Getenv("DB_PASSWORD"), os.Getenv("DB_HOST"), os.Getenv("DB_NAME")
 
-	// Check if all necessary environment variables are set
 	if dbUser == "" || dbPassword == "" || dbHost == "" || dbName == "" {
 		log.Fatal("Database credentials not fully set in environment variables")
 	}
 
-	// Build DSN for database connection
+	// Create the database connection string
 	dsn := fmt.Sprintf("%s:%s@tcp(%s)/%s?parseTime=true", dbUser, dbPassword, dbHost, dbName)
 	db, err := sql.Open("mysql", dsn)
 	if err != nil {
-		log.Println("Database connection error:", err)
-		log.Fatal("Failed to connect to the database")
+		log.Fatalf("Failed to connect to the database: %v", err)
 	}
-	defer db.Close() // Ensure the database connection is closed when the program exits
+	defer db.Close()
 
-	// Define services and their ports
+	// Set the timezone to Singapore (SGT)
+	location, err := time.LoadLocation("Asia/Singapore")
+	if err != nil {
+		log.Fatal("Error loading Singapore timezone:", err)
+	}
+	time.Local = location
+
+	// Print the current time in Singapore timezone
+	now := time.Now().In(location)
+	fmt.Println("Current time in Singapore:", now.Format("2006-01-02 15:04:05"))
+
+	// Define multiple services running on different ports
 	services := []struct {
 		name    string
 		port    string
 		handler http.Handler
 	}{
-		{"Main Gateway", ":8080", setupMainGatewayHandlers(db)},
+		{"User Service", ":8080", setupUserHandlers(db)},
+		{"Assessment Service", ":8081", setupAssessmentHandlers(db)},
+		{"Appointment Service", ":8082", setupAppointmentHandlers(db)},
+		{"Clinic Service", ":8083", setupClinicHandlers(db)},
 	}
 
-	// Start all services
+	// Start each service in a separate goroutine
 	for _, service := range services {
 		go func(serviceName, port string, handler http.Handler) {
 			log.Printf("Starting %s on port %s...", serviceName, port)
@@ -60,25 +72,14 @@ func main() {
 		}(service.name, service.port, service.handler)
 	}
 
-	// Set the timezone to Singapore (SGT)
-	location, err := time.LoadLocation("Asia/Singapore")
-	if err != nil {
-		log.Fatal("Error loading Singapore timezone:", err)
-	}
-
-	// Set the global time zone for all time operations
-	time.Local = location
-
-	// Get current time in Singapore timezone
-	now := time.Now().In(location)
-	fmt.Println("Current time in Singapore:", now.Format("2006-01-02 15:04:05"))
-
 	// Keep the main program running
 	select {}
 }
 
-// setupMainGatewayHandlers initializes the main gateway endpoints
-func setupMainGatewayHandlers(db *sql.DB) http.Handler {
+// ====================== HANDLERS FOR DIFFERENT SERVICES ======================
+
+// User Service Handlers (Port 8080)
+func setupUserHandlers(db *sql.DB) http.Handler {
 	// User Service
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -123,8 +124,12 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/logout", func(w http.ResponseWriter, r *http.Request) {
 		controller.LogoutHandler(w, r)
 	})
+	return mux
+}
 
-	// Assessment Service
+// Assessment Service Handlers (Port 8081)
+func setupAssessmentHandlers(db *sql.DB) http.Handler {
+	mux := http.NewServeMux()
 	mux.HandleFunc("/assessment", func(w http.ResponseWriter, r *http.Request) {
 		controller.AssessmentHandler(w, r, db)
 	})
@@ -134,8 +139,12 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/assessmenthistory", func(w http.ResponseWriter, r *http.Request) {
 		controller.AssessmentResultsHistoryHandler(w, r, db)
 	})
+	return mux
+}
 
-	// Appointment Service
+// Appointment Service Handlers (Port 8082)
+func setupAppointmentHandlers(db *sql.DB) http.Handler {
+	mux := http.NewServeMux()
 	mux.HandleFunc("/view_appointments", func(w http.ResponseWriter, r *http.Request) {
 		controller.ViewAppointments(w, r, db)
 	})
@@ -151,8 +160,15 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/update-appointment", func(w http.ResponseWriter, r *http.Request) {
 		controller.UpdateAppointment(w, r, db)
 	})
+	mux.HandleFunc("/book-appointment", func(w http.ResponseWriter, r *http.Request) {
+		controller.AvailableTimeslotsByID(w, r, db)
+	})
+	return mux
+}
 
-	// Clinic Service
+// Clinic Service Handlers (Port 8083)
+func setupClinicHandlers(db *sql.DB) http.Handler {
+	mux := http.NewServeMux()
 	mux.HandleFunc("/clinics", func(w http.ResponseWriter, r *http.Request) {
 		controller.GetClinicsHandler(w, r, db)
 	})
@@ -165,6 +181,5 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/getNearestClinics", func(w http.ResponseWriter, r *http.Request) {
 		controller.GetNearestClinicsHandler(w, r, db)
 	})
-
 	return mux
 }
