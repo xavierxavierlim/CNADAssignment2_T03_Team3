@@ -298,11 +298,12 @@
             // Get the select element for the current question
             const currentSelect = questions[currentQuestion].querySelector('select');
 
-            // Check if the current question's select input has the default "Rate" option selected
+            /* Check if the current question's select input has the default "Rate" option selected
             if (currentSelect.value === "") {
                 alert("Please select a rating before moving to the next question.");
                 return; // Prevent moving to next question if no rating is selected
             }
+            */
 
             // Hide the current question and go to the next one
             questions[currentQuestion].classList.remove("active");
