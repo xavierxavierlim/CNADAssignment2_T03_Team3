@@ -123,35 +123,34 @@
             bottom: 0;
             width: 100%;
         }
+/* Translation Section */
+#translate-container {
+    text-align: center;
+    background-color: #ffffff; /* Light background for better contrast */
+    padding: 15px;
+    margin: 10px auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: fit-content; /* Adjust width based on content */
+}
 
-        /* Translation Section */
-        #translate-container {
-            text-align: center;
-            background-color: #ffffff; /* Light background for better contrast */
-            padding: 15px;
-            margin: 10px auto;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            width: fit-content; /* Adjust width based on content */
-        }
+/* Label for Language Selection */
+#translate-container p {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 5px;
+}
 
-        /* Label for Language Selection */
-        #translate-container p {
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 5px;
-        }
-
-        /* Make the dropdown larger */
-        .goog-te-gadget select {
-            font-size: 16px !important;
-            padding: 8px !important;
-            border-radius: 5px !important;
-            background: white !important;
-            color: black !important;
-            border: 1px solid #ccc !important;
-        }
+/* Make the dropdown larger */
+.goog-te-gadget select {
+    font-size: 16px !important;
+    padding: 8px !important;
+    border-radius: 5px !important;
+    background: white !important;
+    color: black !important;
+    border: 1px solid #ccc !important;
+}
 
     </style>
 </head>
@@ -161,25 +160,30 @@
         <h1>ElderCare</h1>
         <nav>
             <a href="/home">Home</a>
+            <a href="/vehicles">Vehicles</a>
+            <a href="/rental">Rental History</a>
+            <a href="/logout">Logout</a>
             <a href="/profile">Profile</a>
             <a href="/assessment">Assessment</a>
             <a href="/assessmenthistory">Assessment History</a>
-            <a href="/logout">Logout</a>
         </nav>
+
     </header>
 
     <!-- Welcome Section -->
     <div class="welcome">
         <h2>Welcome, {{.Username}}!</h2>
         <p>Your friendly self-assessment platform.</p>
-        
-        <p><b>{{.Message}}</b></p>
+
+        {{if and (gt .AverageScore 0) (lt .AverageScore 4)}}
+        <p><b>{{.LowScoreMessage}}</b></p>
+        {{end}}
     </div>
-    <!-- Google Translate Section (Moved for Visibility) -->
-    <div id="translate-container">
-        <p>Select Language:</p>
-        <div id="google_translate_element"></div>
-    </div>
+<!-- Google Translate Section (Moved for Visibility) -->
+<div id="translate-container">
+    <p>Select Language:</p>
+    <div id="google_translate_element"></div>
+</div>
 
     <h1>Clinic Location</h1>
     <button onclick="trackLocation()">Update Location</button>
@@ -201,22 +205,22 @@
                             lng: position.coords.longitude
                         };
 
-                        document.getElementById("location-info").innerHTML = 
-                            `Your Location: Latitude: ${userLocation.lat}, Longitude: ${userLocation.lng}`;
-
-                        // Initialize map centered on user's location
+                        // **Initialize map centered on user & set higher zoom level**
                         map = new google.maps.Map(document.getElementById("map"), {
                             center: userLocation,
-                            zoom: 12
+                            zoom: 15, // **Increased zoom level**
                         });
 
-                        // Add user location marker
+                        // **Add user location marker**
                         userMarker = new google.maps.Marker({
                             position: userLocation,
                             map: map,
                             title: "Your Location",
                             icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
                         });
+
+                        // **Recenter the map smoothly on user's location**
+                        map.setCenter(userLocation);
 
                         // Fetch clinic locations from the database
                         fetchClinics();
@@ -233,11 +237,21 @@
         }
 
         function fetchClinics() {
-            fetch("/getClinics")
+            fetch("/clinics")
                 .then(response => response.json())
                 .then(data => {
-                    console.log("Fetched Clinics:", data);
+                    console.log("Fetched Clinics:", data); // Debugging
+                    if (!Array.isArray(data) || data.length === 0) {
+                        console.error("No clinics retrieved from API.");
+                        return;
+                    }
+
                     data.forEach(clinic => {
+                        if (!clinic.latitude || !clinic.longitude) {
+                            console.error("Invalid clinic coordinates:", clinic);
+                            return;
+                        }
+
                         const clinicLocation = { 
                             lat: parseFloat(clinic.latitude), 
                             lng: parseFloat(clinic.longitude) 
@@ -273,15 +287,27 @@
         <h3>Dashboard</h3>
 
         <div class="section">
-            <h4>Assessment</h4>
-            <p>Take a short questionaire to check your physical well-being.</p> 
-            <a href="/assessment" class="btn">Take Assessment</a>
+            <h4>Your Rental History</h4>
+            <p>View your past rentals.</p> 
+            <a href="/rental" class="btn">View Rental History</a>
         </div>
 
         <div class="section">
-            <h4>Assessment Results History</h4>
-            <p>View your past assessment results.</p>
-            <a href="/assessmenthistory" class="btn">View Assessment History</a>
+            <h4>Available Vehicles</h4>
+            <p>Explore our fleet of vehicles and find the perfect one for your next trip.</p>
+            <a href="/vehicles" class="btn">View Vehicles</a>
+        </div>
+
+        <div class="section">
+            <h4>Your Reservations</h4>
+            <p>View your recent reservations.</p>
+            <a href="/reservations" class="btn">View Reservations</a>
+        </div>
+
+        <div class="section">
+            <h4>Upgrade Your Membership</h4>
+            <p>Want more benefits? Upgrade to our premium tier today!</p>
+            <a href="/membership" class="btn">Upgrade Now</a>
         </div>
 
         <div class="section">

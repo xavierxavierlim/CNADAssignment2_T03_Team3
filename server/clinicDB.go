@@ -19,7 +19,7 @@ type Clinic struct {
 
 // **GetAllClinics** - Retrieves all clinics from the database
 func GetAllClinics(db *sql.DB) ([]Clinic, error) {
-	rows, err := db.Query("SELECT id, name, address, latitude, longitude, contact_no FROM clinics")
+	rows, err := db.Query("SELECT id, name, address, latitude, longitude, contact_no FROM Clinic")
 	if err != nil {
 		log.Printf("Error fetching clinics: %v\n", err)
 		return nil, err
@@ -37,13 +37,15 @@ func GetAllClinics(db *sql.DB) ([]Clinic, error) {
 		clinics = append(clinics, c)
 	}
 
+	// Debugging: Log retrieved clinics
+	log.Printf("Retrieved Clinics: %+v\n", clinics)
 	return clinics, nil
 }
 
 // **GetClinicByID** - Retrieves a single clinic by its ID
 func GetClinicByID(db *sql.DB, id int) (*Clinic, error) {
 	var clinic Clinic
-	err := db.QueryRow("SELECT id, name, address, latitude, longitude, contact_no FROM clinics WHERE id = ?", id).
+	err := db.QueryRow("SELECT id, name, address, latitude, longitude, contact_no FROM Clinic WHERE id = ?", id).
 		Scan(&clinic.ID, &clinic.Name, &clinic.Address, &clinic.Latitude, &clinic.Longitude, &clinic.ContactNo)
 
 	if err != nil {

@@ -72,6 +72,14 @@ CREATE TABLE Appointment (
     FOREIGN KEY (TimeslotID) REFERENCES Timeslot(TimeslotID) ON DELETE SET NULL -- Link to Timeslot Table
 );
 
+CREATE TABLE Clinic (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    address VARCHAR(255) NOT NULL,
+    latitude DECIMAL(10, 7) NOT NULL,
+    longitude DECIMAL(10, 7) NOT NULL,
+    contact_no VARCHAR(20) NOT NULL
+);
 
 -- Appointment 1 for UserID = 3 (Scheduled)
 INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID)
@@ -101,10 +109,28 @@ VALUES
 (CONVERT_TZ('2025-03-01 14:00:00', '+00:00', '+08:00'), CONVERT_TZ('2025-03-01 15:00:00', '+00:00', '+08:00')),
 (CONVERT_TZ('2025-03-01 15:00:00', '+00:00', '+08:00'), CONVERT_TZ('2025-03-01 16:00:00', '+00:00', '+08:00'));
 
+
+
+-- Insert new clinic locations
+INSERT INTO Clinic (name, address, latitude, longitude, contact_no) VALUES
+('HealthCare Clinic', '123 Wellness St, Singapore', 1.3521, 103.8198, '+65 6123 4567'),
+('FamilyCare Medical', '456 Orchard Rd, Singapore', 1.3042, 103.8318, '+65 6234 5678'),
+('Downtown Dental', '789 Marina Bay, Singapore', 1.2803, 103.8516, '+65 6345 6789'),
+('GoodLife Clinic', '101 Bukit Timah, Singapore', 1.3294, 103.8021, '+65 6456 7890'),
+('Elite Eye Center', '202 Vision Ave, Singapore', 1.3223, 103.8475, '+65 6567 8901');
+('Chang Clinic', '1 Jalan Anak Bukit B1-08/09/10 ', 1.3410, 103.7750, '+65 6232 3467'),
+('Toh Yi Medical Clinic', '18 Toh Yi Drive #01-107', 1.3350, 103.7740, '+65 6234 5678'),
+('Mandarin Medical Centre', '66 Jalan Jurong Kechil', 1.3400, 103.7720, '+65 6345 6789'),
+('Cheong Medical Clinic', '76 Jalan Jurong Kechil', 1.3410, 103.7710, '+65 6456 7890'),
+('Bukit Timah Nam Sang Clinic', '80 Jalan Jurong Kechil', 1.3420, 103.7700, '+65 6567 8901');
 */
+
+
 -- Select data for validation
 SELECT * FROM User;
 SELECT * FROM Assessment;
 SELECT * FROM AssessmentResult;
 SELECT * FROM Timeslot;
+SELECT * FROM Clinic;
+
 

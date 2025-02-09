@@ -24,6 +24,9 @@ func GetClinicsHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		return
 	}
 
+	// Debugging: Print clinics in console
+	log.Printf("Clinics Data: %+v\n", clinics)
+
 	// Send response as JSON
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(clinics)
