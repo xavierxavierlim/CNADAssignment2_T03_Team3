@@ -1,15 +1,15 @@
 /*
 CREATE DATABASE ElderlyAssessmentDB;
+
 */
 
-
 USE ElderlyAssessmentDB;
-
+/*
 SET SQL_SAFE_UPDATES = 0;
 -- Delete all rows using a WHERE clause with a key column (e.g., TimeslotID)
 DELETE FROM Timeslot;
 SET SQL_SAFE_UPDATES = 1;
-
+*/
 /*
 -- User Table
 CREATE TABLE User (
@@ -50,28 +50,6 @@ CREATE TABLE AssessmentResult (
     FOREIGN KEY (AssessmentID) REFERENCES Assessment(AssessmentID) ON DELETE CASCADE
 );
 
--- Timeslot Table
-CREATE TABLE Timeslot (
-    TimeslotID INT AUTO_INCREMENT PRIMARY KEY,
-    StartTime DATETIME NOT NULL,
-    EndTime DATETIME NOT NULL,
-    IsAvailable BOOLEAN DEFAULT TRUE -- To track if the timeslot is available
-);
-
--- Appointment Table (Updated)
-CREATE TABLE Appointment (
-    AppointmentID INT AUTO_INCREMENT PRIMARY KEY,
-    UserID INT NOT NULL,
-    AppointmentDate DATETIME NOT NULL,
-    Status ENUM('Scheduled', 'Completed', 'Cancelled') DEFAULT 'Scheduled',
-    Priority ENUM('Low', 'Moderate', 'High', 'Urgent') DEFAULT 'Low',
-    AssessmentResultID INT,
-    TimeslotID INT, -- Foreign Key to link the appointment with a timeslot
-    FOREIGN KEY (UserID) REFERENCES User(id) ON DELETE CASCADE,
-    FOREIGN KEY (AssessmentResultID) REFERENCES AssessmentResult(AssessmentResultID) ON DELETE SET NULL,
-    FOREIGN KEY (TimeslotID) REFERENCES Timeslot(TimeslotID) ON DELETE SET NULL -- Link to Timeslot Table
-);
-
 CREATE TABLE Clinic (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -81,33 +59,52 @@ CREATE TABLE Clinic (
     contact_no VARCHAR(20) NOT NULL
 );
 
+-- Timeslot Table (with ClinicID foreign key)
+CREATE TABLE Timeslot (
+    TimeslotID INT AUTO_INCREMENT PRIMARY KEY,
+    StartTime DATETIME NOT NULL,
+    EndTime DATETIME NOT NULL,
+    IsAvailable BOOLEAN DEFAULT TRUE,  -- To track if the timeslot is available
+    ClinicID INT,  -- Foreign Key to link the timeslot to a clinic
+    FOREIGN KEY (ClinicID) REFERENCES Clinic(id) ON DELETE CASCADE
+);
+
+
+-- Appointment Table (Updated with TimeslotID and Clinic linkage)
+CREATE TABLE Appointment (
+    AppointmentID INT AUTO_INCREMENT PRIMARY KEY,
+    UserID INT NOT NULL,
+    AppointmentDate DATETIME NOT NULL,
+    Status ENUM('Scheduled', 'Completed', 'Cancelled') DEFAULT 'Scheduled',
+    Priority ENUM('Low', 'Moderate', 'High', 'Urgent') DEFAULT 'Low',
+    AssessmentResultID INT,
+    TimeslotID INT,  -- Foreign Key to link the appointment with a timeslot
+    ClinicID INT,    -- Optional: Direct reference to Clinic if needed
+    FOREIGN KEY (UserID) REFERENCES User(id) ON DELETE CASCADE,
+    FOREIGN KEY (AssessmentResultID) REFERENCES AssessmentResult(AssessmentResultID) ON DELETE SET NULL,
+    FOREIGN KEY (TimeslotID) REFERENCES Timeslot(TimeslotID) ON DELETE SET NULL,  -- Link to Timeslot Table
+    FOREIGN KEY (ClinicID) REFERENCES Clinic(id) ON DELETE CASCADE  -- Link to Clinic Table (optional, if needed directly)
+);
+*/
+/*
 -- Appointment 1 for UserID = 3 (Scheduled)
 INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID)
 VALUES
 (1, '2025-03-01 10:00:00', 'Scheduled', 'High', NULL);
-
 */
 
+
 /*
--- Insert appointments for UserID = 1
-INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID, TimeslotID)
+-- Insert appointments for UserID = 1 and link them to specific timeslots
+INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID, TimeslotID, ClinicID)
 VALUES
-(1, '2025-03-01 10:00:00', 'Scheduled', 'High', NULL, 1),  -- Links to Timeslot 1
-(1, '2025-03-01 11:00:00', 'Scheduled', 'Moderate', NULL, 2), -- Links assessmentto Timeslot 2
-(1, '2025-03-01 14:00:00', 'Scheduled', 'Low', NULL, 3),  -- Links to Timeslot 3
-(1, '2025-03-01 15:00:00', 'Scheduled', 'Urgent', NULL, 4); -- Links to Timeslot 4
+(1, '2025-03-01 10:00:00', 'Scheduled', 'High', NULL, 1, 1),  -- Links to Timeslot 1 (HealthCare Clinic)
+(1, '2025-03-01 11:00:00', 'Scheduled', 'Moderate', NULL, 2, 2), -- Links to Timeslot 2 (FamilyCare Medical)
+(1, '2025-03-01 14:00:00', 'Scheduled', 'Low', NULL, 3, 3),  -- Links to Timeslot 3 (Downtown Dental)
+(1, '2025-03-01 15:00:00', 'Scheduled', 'Urgent', NULL, 4, 4); -- Links to Timeslot 4 (GoodLife Clinic)
+*/
 
 SELECT AppointmentID, UserID, AppointmentDate, Status, Priority, AssessmentResultID FROM Appointment WHERE UserID = 3;
-*/
-
-/*
--- Insert new 1-hour timeslots with SGT times
-INSERT INTO Timeslot (StartTime, EndTime)
-VALUES
-(CONVERT_TZ('2025-03-01 10:00:00', '+00:00', '+08:00'), CONVERT_TZ('2025-03-01 11:00:00', '+00:00', '+08:00')),
-(CONVERT_TZ('2025-03-01 11:00:00', '+00:00', '+08:00'), CONVERT_TZ('2025-03-01 12:00:00', '+00:00', '+08:00')),
-(CONVERT_TZ('2025-03-01 14:00:00', '+00:00', '+08:00'), CONVERT_TZ('2025-03-01 15:00:00', '+00:00', '+08:00')),
-(CONVERT_TZ('2025-03-01 15:00:00', '+00:00', '+08:00'), CONVERT_TZ('2025-03-01 16:00:00', '+00:00', '+08:00'));
 
 
 
@@ -117,13 +114,20 @@ INSERT INTO Clinic (name, address, latitude, longitude, contact_no) VALUES
 ('FamilyCare Medical', '456 Orchard Rd, Singapore', 1.3042, 103.8318, '+65 6234 5678'),
 ('Downtown Dental', '789 Marina Bay, Singapore', 1.2803, 103.8516, '+65 6345 6789'),
 ('GoodLife Clinic', '101 Bukit Timah, Singapore', 1.3294, 103.8021, '+65 6456 7890'),
-('Elite Eye Center', '202 Vision Ave, Singapore', 1.3223, 103.8475, '+65 6567 8901');
+('Elite Eye Center', '202 Vision Ave, Singapore', 1.3223, 103.8475, '+65 6567 8901'),
 ('Chang Clinic', '1 Jalan Anak Bukit B1-08/09/10 ', 1.3410, 103.7750, '+65 6232 3467'),
 ('Toh Yi Medical Clinic', '18 Toh Yi Drive #01-107', 1.3350, 103.7740, '+65 6234 5678'),
 ('Mandarin Medical Centre', '66 Jalan Jurong Kechil', 1.3400, 103.7720, '+65 6345 6789'),
 ('Cheong Medical Clinic', '76 Jalan Jurong Kechil', 1.3410, 103.7710, '+65 6456 7890'),
 ('Bukit Timah Nam Sang Clinic', '80 Jalan Jurong Kechil', 1.3420, 103.7700, '+65 6567 8901');
-*/
+
+-- Insert new 1-hour timeslots with SGT times and link to clinics
+INSERT INTO Timeslot (StartTime, EndTime, ClinicID)
+VALUES
+('2025-03-01 02:00:00', '2025-03-01 03:00:00', 1),  -- HealthCare Clinic
+('2025-03-01 03:00:00', '2025-03-01 04:00:00', 2),  -- FamilyCare Medical
+('2025-03-01 06:00:00', '2025-03-01 07:00:00', 3),  -- Downtown Dental
+('2025-03-01 07:00:00', '2025-03-01 08:00:00', 4);  -- GoodLife Clinic
 
 
 -- Select data for validation

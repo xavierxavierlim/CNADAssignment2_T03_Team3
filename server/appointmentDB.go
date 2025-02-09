@@ -17,14 +17,18 @@ type Appointment struct {
 	Status             string    `json:"status"`
 	Priority           string    `json:"priority"`
 	AssessmentResultID *int      `json:"assessment_result_id"` // New field to link to AssessmentResult
+	TimeslotID         int       `json:"timeslot_id"`          // Foreign Key to Timeslot
+	ClinicID           int       `json:"clinic_id"`            // Foreign Key to Clinic
 }
 
 // Timeslot struct represents a single time slot for appointments
 type Timeslot struct {
-	TimeslotID  int
-	StartTime   time.Time
-	EndTime     time.Time
-	IsAvailable bool
+	TimeslotID  int       `json:"timeslot_id"`
+	StartTime   time.Time `json:"start_time"`
+	EndTime     time.Time `json:"end_time"`
+	IsAvailable bool      `json:"is_available"`
+	ClinicID    int       `json:"clinic_id"`   // The ClinicID associated with the timeslot
+	ClinicName  string    `json:"clinic_name"` // The name of the clinic
 }
 
 // db is the global database connection pool
@@ -32,8 +36,13 @@ var db *sql.DB
 
 // GetAvailableTimeslots retrieves all available timeslots and converts them to Singapore Time (SGT) before displaying
 func GetAvailableTimeslots(db *sql.DB) ([]Timeslot, error) {
-	// Query to fetch all available timeslots (assuming they are stored in UTC)
-	query := "SELECT TimeslotID, StartTime, EndTime FROM Timeslot WHERE IsAvailable = TRUE"
+	// Query to fetch all available timeslots along with the Clinic name and ClinicID
+	query := `
+    SELECT t.TimeslotID, t.StartTime, t.EndTime, t.ClinicID, c.name AS ClinicName
+    FROM Timeslot t
+    JOIN Clinic c ON t.ClinicID = c.id
+    WHERE t.IsAvailable = TRUE`
+
 	rows, err := db.Query(query)
 	if err != nil {
 		return nil, fmt.Errorf("Error fetching timeslots: %v", err)
@@ -48,10 +57,10 @@ func GetAvailableTimeslots(db *sql.DB) ([]Timeslot, error) {
 		return nil, fmt.Errorf("Error loading Singapore timezone: %v", err)
 	}
 
-	// Loop through rows and convert times to Singapore Time
+	// Loop through rows and convert times to Singapore Time (SGT)
 	for rows.Next() {
 		var timeslot Timeslot
-		if err := rows.Scan(&timeslot.TimeslotID, &timeslot.StartTime, &timeslot.EndTime); err != nil {
+		if err := rows.Scan(&timeslot.TimeslotID, &timeslot.StartTime, &timeslot.EndTime, &timeslot.ClinicID, &timeslot.ClinicName); err != nil {
 			return nil, fmt.Errorf("Error scanning timeslot: %v", err)
 		}
 
@@ -66,12 +75,46 @@ func GetAvailableTimeslots(db *sql.DB) ([]Timeslot, error) {
 	return timeslots, nil
 }
 
-// CreateAppointment creates a new appointment
-func CreateAppointment(db *sql.DB, appointment Appointment) error {
-	query := "INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID) VALUES (?, ?, ?, ?, ?)"
-	_, err := db.Exec(query, appointment.UserID, appointment.AppointmentDate, appointment.Status, appointment.Priority, appointment.AssessmentResultID)
+// GetTimeslotDetails fetches the details of the selected timeslot from the database
+func GetTimeslotDetails(db *sql.DB, timeslotID int) (Timeslot, error) {
+	var timeslot Timeslot
+	query := `
+    SELECT t.TimeslotID, t.StartTime, t.EndTime, t.ClinicID, c.name AS ClinicName
+    FROM Timeslot t
+    JOIN Clinic c ON t.ClinicID = c.id
+    WHERE t.TimeslotID = ?`
+	err := db.QueryRow(query, timeslotID).Scan(&timeslot.TimeslotID, &timeslot.StartTime, &timeslot.EndTime, &timeslot.ClinicID, &timeslot.ClinicName)
+	if err != nil {
+		return timeslot, fmt.Errorf("Error fetching timeslot details: %v", err)
+	}
+	return timeslot, nil
+}
+
+// CreateAppointment creates a new appointment and updates the availability of the corresponding timeslot
+func CreateAppointment(db *sql.DB, appointment Appointment, timeslotID int) error {
+	// Insert the new appointment into the database
+	query := "INSERT INTO Appointment (UserID, AppointmentDate, Status, Priority, AssessmentResultID, TimeslotID, ClinicID) VALUES (?, ?, ?, ?, ?, ?, ?)"
+	_, err := db.Exec(query, appointment.UserID, appointment.AppointmentDate, appointment.Status, appointment.Priority, appointment.AssessmentResultID, timeslotID, appointment.ClinicID)
 	if err != nil {
 		return fmt.Errorf("Error creating appointment: %v", err)
+	}
+
+	// Update the timeslot to set IsAvailable = false
+	err = UpdateTimeslotAvailability(db, timeslotID)
+	if err != nil {
+		return fmt.Errorf("Error updating timeslot availability: %v", err)
+	}
+
+	return nil
+}
+
+// UpdateTimeslotAvailability updates the IsAvailable status of a timeslot
+func UpdateTimeslotAvailability(db *sql.DB, timeslotID int) error {
+	// Query to update the availability of the timeslot
+	query := "UPDATE Timeslot SET IsAvailable = false WHERE TimeslotID = ?"
+	_, err := db.Exec(query, timeslotID)
+	if err != nil {
+		return fmt.Errorf("Error updating timeslot availability: %v", err)
 	}
 	return nil
 }
