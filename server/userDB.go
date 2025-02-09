@@ -233,7 +233,7 @@ func GetCurrentHashedPasswordByName(db *sql.DB, username string) (string, error)
 
 	err := db.QueryRow(query, username).Scan(&hashedPassword)
 	if err != nil {
-		log.Printf("Error fetching hashed password for user %d: %v", username, err)
+		log.Printf("Error fetching hashed password for user %s: %v", username, err)
 		return "", err
 	}
 
@@ -252,5 +252,3 @@ func GetUserIDByEmail(db *sql.DB, email string) (int, error) {
 	}
 	return userID, nil
 }
-
-//end of jesiah
