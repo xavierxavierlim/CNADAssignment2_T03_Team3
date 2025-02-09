@@ -8,13 +8,14 @@
         /* Basic styling */
         body {
             font-family: 'Arial', sans-serif;
-            background-color: #f4f4f4; /* Light gray background */
+            background-color: #f4f4f4;
             margin: 0;
-            color: #333; /* Dark text for readability */
+            color: #333;
+            font-size: 18px; /* Larger font size */
         }
 
         header {
-            background-color: rgb(39, 69, 104); /* Professional blue color */
+            background-color: rgb(39, 69, 104);
             color: white;
             padding: 20px;
             display: flex;
@@ -25,9 +26,9 @@
 
         nav a {
             color: white;
-            margin: 0 10px;
+            margin: 0 15px;
             text-decoration: none;
-            font-size: 14px;
+            font-size: 18px; /* Increased font size */
         }
 
         nav a:hover {
@@ -36,77 +37,69 @@
 
         header h1 {
             margin: 0;
-            font-size: 24px;
-        }
-
-        h1 {
-            text-align: center;
-            margin-top: 20px;
-            color: #007bff;
-        }
-
-        h2, h3 {
-            color: #007bff;
+            font-size: 30px; /* Larger header */
         }
 
         .container {
             width: 80%;
             margin: 0 auto;
-            padding: 20px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .warning, .info {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-size: 18px; /* Larger text size */
         }
 
         .warning {
             background-color: #f8d7da;
-            padding: 10px;
-            margin: 15px 0;
             border: 1px solid #f5c6cb;
             color: #721c24;
         }
 
         .info {
             background-color: #e2e3e5;
-            padding: 10px;
-            margin: 15px 0;
             border: 1px solid #d6d8db;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 30px;
+        .question {
+            display: none; /* Hide all questions initially */
             background-color: white;
+            padding: 30px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 25px;
         }
 
-        th, td {
-            padding: 12px;
-            text-align: left;
+        .question.active {
+            display: block; /* Show only the active question */
+        }
+
+        select {
+            width: 100%; /* Make the dropdown fill the available width */
+            max-width: 560px; /* Limit the width to match the video size */
+            padding: 15px;
+            font-size: 20px;
+            border-radius: 8px;
             border: 1px solid #ddd;
+            margin-top: 15px;
+            display: block;
+            margin: 20px auto; /* Center the dropdown */
         }
 
-        th {
-            background-color: #f4f4f4;
-            color: #007bff;
-        }
-
-        td select {
-            width: 100%;
-            padding: 8px;
-            font-size: 14px;
-            border-radius: 4px;
-            border: 1px solid #ddd;
-        }
 
         button {
             background-color: #28a745;
             color: white;
-            padding: 12px 20px;
+            padding: 15px 25px;
             border: none;
             cursor: pointer;
-            margin-top: 20px;
-            font-size: 16px;
-            width: 100%;
-            border-radius: 5px;
+            margin: 15px;
+            font-size: 20px; /* Larger font size */
+            border-radius: 8px;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
 
@@ -114,42 +107,28 @@
             background-color: #218838;
         }
 
-        iframe {
-            width: 100%;
-            max-width: 600px;
-            height: 315px;
-            margin: 20px 0;
-            display: block;
-            margin-left: auto;
-            margin-right: auto;
-            border-radius: 8px;
+        .nav-buttons {
+            margin-top: 25px;
         }
 
-        img {
-            width: 100%;
-            max-width: 600px;
-            height: auto;
-            display: block;
-            margin: 20px auto;
-            border-radius: 8px;
-        }
-
-        .videos {
-            margin-top: 40px;
-        }
-
-        .center {
-            text-align:center;
-        }
-
-        /* Responsive design */
+        /* Responsive */
         @media (max-width: 768px) {
             .container {
-                width: 95%;
+                width: 90%;
+                padding: 15px;
             }
 
-            iframe, img {
-                width: 90%;
+            nav a {
+                font-size: 16px; /* Slightly smaller on mobile */
+            }
+
+            select {
+                width: 100%;
+            }
+
+            button {
+                width: 100%;
+                font-size: 18px;
             }
         }
     </style>
@@ -168,79 +147,160 @@
 
     <div class="container">
         <h1>Assessment List</h1>
-        
         <p>Rate the difficulty of performing these assessments from 1 to 10, where 1 is very difficult or impossible, and 10 is very easy.</p>
-        <p>Please answer the questions <b>honestly</b>.</p>
+        <p><b>Please answer honestly.</b></p>
 
         <div class="warning">
             <b>WARNING:</b> If there is an exercise you are not confident in or think you will hurt yourself, DO NOT perform it and enter "1" in the Rating field.
         </div>
 
         <div class="info">
-            If you are unsure how to perform certain exercises, check out the images and videos below.
+            If you are unsure how to perform certain exercises, check out the guide provided below.
         </div>
 
-        <form action="/assessmentresult" method="POST">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Type</th>
-                        <th>Description</th>
-                        <th>Rating</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{range .Assessments}}
-                    <tr>
-                        <input type="hidden" name="assessment_id[]" value="{{.AssessmentID}}">
-                        <td>{{.Type}}</td>
-                        <td>{{.Description}}</td>
-                        <td>
-                            <select name="rating_{{.AssessmentID}}" required>
-                                <option value="" disabled selected>Rate</option>
-                                <option value="1">1</option>
-                                <option value="2">2</option>
-                                <option value="3">3</option>
-                                <option value="4">4</option>
-                                <option value="5">5</option>
-                                <option value="6">6</option>
-                                <option value="7">7</option>
-                                <option value="8">8</option>
-                                <option value="9">9</option>
-                                <option value="10">10</option>
-                            </select>
-                        </td>
-                    </tr>
+        <form id="assessmentForm" action="/assessmentresult" method="POST">
+            <div id="questionContainer">
+                {{range $index, $assessment := .Assessments}}
+                <div class="question {{if eq $index 0}}active{{end}}">
+                    <input type="hidden" name="assessment_id[]" value="{{$assessment.AssessmentID}}">
+                    <h2 style="font-size: 24px;">{{$assessment.Type}}</h2> <!-- Larger title -->
+                    <p style="font-size: 20px;">{{$assessment.Description}}</p> <!-- Larger description -->
+
+                    {{if eq $index 0}}  
+                    <!-- Video for the first question -->
+                    <iframe src="https://www.youtube.com/embed/L3EJ6R5CrOg?si=fZf9gdL84TQHheJN" 
+                            title="YouTube video player" 
+                            width="560" height="315" 
+                            style="display: block; margin: 20px auto; border-radius: 8px;">
+                    </iframe>
                     {{end}}
-                </tbody>
-            </table>
 
-            <button type="submit">Submit</button>
+                    {{if eq $index 1}}  
+                    <!-- Video for the second question -->
+                    <iframe src="https://www.youtube.com/embed/sYAGbGEQMGE?si=MBsiN7va5qR8P17Y" 
+                            title="YouTube video player" 
+                            width="560" height="315" 
+                            style="display: block; margin: 20px auto; border-radius: 8px;">
+                    </iframe>
+                    {{end}}
+
+                    {{if eq $index 2}}  
+                    <!-- Image for the third question -->
+                    <img src="https://s3assets.skimble.com/assets/5724/skimble-workout-trainer-exercise-lateral-leg-lifts-2_iphone.jpg"
+                            alt="Lateral Leg Lifts Exercise" 
+                            width="560" height="315" 
+                            style="display: block; margin: 20px auto; border-radius: 8px;">
+                    </img>
+                    {{end}}
+
+                    {{if eq $index 3}}  
+                    <!-- Video for the fourth question -->
+                    <iframe src="https://www.youtube.com/embed/TLGgc3NBNjY?si=Wj4r6A1ub06ylcib&start=410"
+                            title="YouTube video player" 
+                            width="560" height="315" 
+                            style="display: block; margin: 20px auto; border-radius: 8px;">
+                    </iframe>
+                    {{end}}
+
+                    {{if eq $index 4}}  
+                    <!-- Video for the fifth question -->
+                    <iframe src="https://www.youtube.com/embed/ZUuYbRgcHmg?si=9Ll3iI85EtpeRDwS"
+                            title="YouTube video player" 
+                            width="560" height="315" 
+                            style="display: block; margin: 20px auto; border-radius: 8px;">
+                    </iframe>
+                    {{end}}
+
+                    {{if eq $index 5}}  
+                    <!-- Video for the sixth question -->
+                    <iframe width="560" height="315" src="https://www.youtube.com/embed/WCFCdxzFBa4?si=FAYDFzK10_irFySQ"
+                            title="Youtube video player"
+                            width="560" height="315"
+                            style="display: block; margin: 20px auto; border-radius: 8px;">
+                    </iframe>
+                    {{end}}
+
+                    <select name="rating_{{$assessment.AssessmentID}}" id="rating_{{$assessment.AssessmentID}}" required>
+                        <option value="" disabled selected>Rate</option>
+                        <option value="1">1 - Very Difficult</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5 - Moderate</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10 - Very Easy</option>
+                    </select>
+                </div>
+                {{end}}
+            </div>
+
+            <div class="nav-buttons">
+                <button type="button" id="prevBtn" onclick="changeQuestion(-1)" style="display:none;">Previous</button>
+                <button type="button" id="nextBtn" onclick="changeQuestion(1)" disabled>Next</button>
+                <button type="submit" id="submitBtn" style="display:none;">Submit</button>
+            </div>
         </form>
-
-        <!-- Helpful Videos Section -->
-        <div class="videos">
-            <h2 class="center">Exercise Guide</h2>
-
-            <h3 class="center">Sit in a chair and stand up without using your hands</h3>
-            <iframe src="https://www.youtube.com/embed/L3EJ6R5CrOg?si=fZf9gdL84TQHheJN" title="YouTube video player"></iframe>
-
-            <h3 class="center">Lift one foot and rotate your ankle in circles</h3>
-            <iframe src="https://www.youtube.com/embed/sYAGbGEQMGE?si=MBsiN7va5qR8P17Y" title="YouTube video player"></iframe>
-
-            <h3 class="center">Lift one leg 45 degrees to the side while holding onto a chair for support</h3>
-            <img src="https://s3assets.skimble.com/assets/5724/skimble-workout-trainer-exercise-lateral-leg-lifts-2_iphone.jpg" alt="Lateral Leg Lifts Exercise">
-
-            <h3 class="center">Walk slowly backward in a straight line</h3>
-            <iframe src="https://www.youtube.com/embed/TLGgc3NBNjY?si=Wj4r6A1ub06ylcib&start=410" title="YouTube video player"></iframe>
-
-            <h3 class="center">Push against a wall while keeping your body straight</h3>
-            <iframe src="https://www.youtube.com/embed/ZUuYbRgcHmg?si=9Ll3iI85EtpeRDwS" title="YouTube video player"></iframe>
-
-            <h3 class="center">Step onto a low platform or stair with one leg and step back down 5 times</h3>
-            <iframe src="https://www.youtube.com/embed/ZUuYbRgcHmg?si=9Ll3iI85EtpeRDwS" title="YouTube video player"></iframe>
-        </div>
     </div>
 
+    <script>
+        let currentQuestion = 0;
+        let questions = document.querySelectorAll(".question");
+        let nextBtn = document.getElementById("nextBtn");
+        let prevBtn = document.getElementById("prevBtn");
+        let submitBtn = document.getElementById("submitBtn");
+
+        function checkRatingSelected() {
+            const currentSelect = document.querySelector(`select[name="rating_${questions[currentQuestion].querySelector('input').value}"]`);
+            if (currentSelect && currentSelect.value !== "") {
+                nextBtn.disabled = false; // Enable next button when a rating is selected
+            } else {
+                nextBtn.disabled = true; // Disable next button when no rating is selected
+            }
+        }
+
+        function changeQuestion(direction) {
+            // Get the select element for the current question
+            const currentSelect = questions[currentQuestion].querySelector('select');
+
+            // Check if the current question's select input has the default "Rate" option selected
+            if (currentSelect.value === "") {
+                alert("Please select a rating before moving to the next question.");
+                return; // Prevent moving to next question if no rating is selected
+            }
+
+            // Hide the current question and go to the next one
+            questions[currentQuestion].classList.remove("active");
+            currentQuestion += direction;
+
+            // Ensure index stays within bounds
+            if (currentQuestion < 0) {
+                currentQuestion = 0;
+            } else if (currentQuestion >= questions.length) {
+                currentQuestion = questions.length - 1;
+            }
+
+            // Show the next question
+            questions[currentQuestion].classList.add("active");
+
+            // Handle button visibility
+            prevBtn.style.display = currentQuestion === 0 ? "none" : "inline-block";
+            nextBtn.style.display = currentQuestion === questions.length - 1 ? "none" : "inline-block";
+            submitBtn.style.display = currentQuestion === questions.length - 1 ? "inline-block" : "none";
+
+            // Check if rating is selected for current question
+            checkRatingSelected();
+        }
+
+        // Initialize the first question's rating check
+        checkRatingSelected();
+
+        // Add event listeners to all select elements to enable next button when rating is chosen
+        document.querySelectorAll('select').forEach(select => {
+            select.addEventListener('change', checkRatingSelected);
+        });
+    </script>
 </body>
 </html>
