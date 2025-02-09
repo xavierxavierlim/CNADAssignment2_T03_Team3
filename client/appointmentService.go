@@ -3,6 +3,7 @@ package controller
 import (
 	model "CNADAssignment2_T03_Team3/server"
 	"database/sql"
+	"encoding/base64"
 	"html/template"
 	"log"
 	"net/http"
@@ -21,6 +22,19 @@ func AvailableTimeslots(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	for _, cookie := range cookies {
 		log.Printf("Cookie: %s = %s", cookie.Name, cookie.Value)
 	}
+
+	// Retrieve the user_id cookie to verify that the user is logged in
+	cookie, err := r.Cookie("userID")
+	if err != nil || cookie.Value == "" {
+		log.Println("Error retrieving user_id cookie:", err)
+
+		// Redirect to login page if the user is not authenticated
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	// Log the valid user_id cookie
+	log.Printf("Valid user_id cookie found: %s", cookie.Value)
 
 	// Fetch available timeslots from the model
 	timeslots, err := model.GetAvailableTimeslots(db)
@@ -91,53 +105,104 @@ func AvailableTimeslots(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	log.Println("Timeslots rendered successfully to the view.")
 }
 
-// ConfirmAppointment handles confirming the appointment after the user has selected a timeslot
 func ConfirmAppointment(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	// Retrieve the cookie containing the selected timeslot
-	cookie, err := r.Cookie("selected_timeslot")
+	// Retrieve the user_id cookie to verify that the user is logged in
+	cookie, err := r.Cookie("userID")
+	if err != nil || cookie.Value == "" {
+		log.Println("Error retrieving userID cookie:", err)
+
+		// Redirect to login page if the user is not authenticated
+		log.Println("User is not authenticated, redirecting to login page.")
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	// Decode the base64 encoded userID
+	decodedUserID, err := base64.StdEncoding.DecodeString(cookie.Value)
 	if err != nil {
+		log.Printf("Error decoding userID from base64: %v", err)
+		http.Error(w, "Failed to decode user ID", http.StatusInternalServerError)
+		return
+	}
+
+	// Log the decoded value (it should be a string now)
+	log.Printf("Decoded userID: %s", string(decodedUserID))
+
+	// Convert the decoded userID (which is expected to be an integer string) to an integer
+	userID, err := strconv.Atoi(string(decodedUserID))
+	if err != nil {
+		log.Printf("Error converting decoded userID to integer: %v", err)
+		http.Error(w, "Invalid user ID", http.StatusBadRequest)
+		return
+	}
+
+	// Retrieve the cookie containing the selected timeslot
+	timeslotCookie, err := r.Cookie("selected_timeslot")
+	if err != nil {
+		log.Println("Error retrieving timeslot cookie:", err)
 		http.Error(w, "No timeslot selected", http.StatusBadRequest)
 		return
 	}
 
-	// Retrieve the timeslot ID from the cookie
-	timeslotID := cookie.Value
-
-	// Fetch the timeslot details from the database using the timeslot ID
-	var timeslot model.Timeslot
-	err = db.QueryRow("SELECT TimeslotID, StartTime, EndTime FROM Timeslot WHERE TimeslotID = ?", timeslotID).Scan(&timeslot.TimeslotID, &timeslot.StartTime, &timeslot.EndTime)
+	// Convert the timeslotID (which is stored as a string) to an integer
+	timeslotInt, err := strconv.Atoi(timeslotCookie.Value)
 	if err != nil {
+		log.Printf("Error converting timeslotID to integer: %v", err)
+		http.Error(w, "Invalid timeslot ID", http.StatusBadRequest)
+		return
+	}
+
+	// Log the timeslot ID conversion success
+	log.Printf("Timeslot ID converted successfully: %d", timeslotInt)
+
+	// Fetch the timeslot details from the model
+	log.Println("Fetching timeslot details from the database.")
+	timeslot, err := model.GetTimeslotDetails(db, timeslotInt)
+	if err != nil {
+		log.Printf("Error fetching timeslot details: %v", err) // Log the error for debugging
 		http.Error(w, "Error fetching timeslot details", http.StatusInternalServerError)
 		return
 	}
 
+	// Log the fetched timeslot data
+	log.Printf("Fetched timeslot details: %+v", timeslot)
+
 	// Parse the confirmation template
+	log.Println("Parsing confirmation template.")
 	tmpl, err := template.ParseFiles("view/confirmAppointment.html")
 	if err != nil {
-		http.Error(w, "Internal server error 1", http.StatusInternalServerError)
+		log.Printf("Error parsing template: %v", err) // Log the error for debugging
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
 	}
 
 	// Handle POST request when the user confirms the appointment
 	if r.Method == http.MethodPost && r.FormValue("confirm") == "true" {
+		log.Println("Confirm appointment POST request received.")
+
 		// Create the new appointment
 		var newAppointment model.Appointment
-		newAppointment.UserID = 1                           // Example User ID, replace with session or logged-in user's ID
+		newAppointment.UserID = userID                      // Example User ID, replace with session or logged-in user's ID
 		newAppointment.AppointmentDate = timeslot.StartTime // Use StartTime for appointment date (as time.Time)
 		newAppointment.Status = "Scheduled"                 // Set status as scheduled
-		newAppointment.Priority = "Low"                     // Default priority
-		// Set the AssessmentResultID to nil (or use a valid ID if there's an assessment)
+		newAppointment.Priority = "Moderate"                // Default priority
 		var assessmentResultID *int
 		newAppointment.AssessmentResultID = assessmentResultID // nil if no assessment result is linked
+		newAppointment.ClinicID = timeslot.ClinicID            // Assign the clinic ID from timeslot
 
-		// Insert the new appointment into the database
-		err = model.CreateAppointment(db, newAppointment)
+		// Log the new appointment creation
+		log.Printf("Creating appointment: %+v", newAppointment)
+
+		// Insert the new appointment into the database through model
+		err = model.CreateAppointment(db, newAppointment, timeslotInt)
 		if err != nil {
+			log.Printf("Error creating appointment: %v", err) // Log the error for debugging
 			tmpl.Execute(w, map[string]interface{}{"Error": "Failed to create appointment"})
 			return
 		}
 
 		// Appointment created successfully, clear the cookie
+		log.Println("Appointment created successfully, clearing timeslot cookie.")
 		http.SetCookie(w, &http.Cookie{
 			Name:   "selected_timeslot",
 			Value:  "",
@@ -146,6 +211,7 @@ func ConfirmAppointment(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		})
 
 		// Show success message and confirm the appointment
+		log.Println("Rendering confirmation page.")
 		tmpl.Execute(w, map[string]interface{}{
 			"Success":  "Appointment created successfully",
 			"Timeslot": timeslot,
@@ -153,10 +219,12 @@ func ConfirmAppointment(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		return
 	}
 
-	// Display the timeslot details to confirm before creating the appointment
+	// If method is not POST or 'confirm' is not true, render the page without confirmation
+	log.Println("Rendering appointment confirmation page without post confirmation.")
 	tmpl.Execute(w, map[string]interface{}{
-		"Timeslot": timeslot,
+		"Timeslot": timeslot, // Show timeslot data when page is loaded via GET
 	})
+
 }
 
 // ViewAppointments handles displaying all appointments for a user

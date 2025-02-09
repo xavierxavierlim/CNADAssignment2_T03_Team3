@@ -62,7 +62,8 @@
 <h2>Confirm Your Appointment</h2>
 
 <div class="appointment-details">
-    <p><strong>Timeslot:</strong> {{.Timeslot.StartTime}} to {{.Timeslot.EndTime}}</p>
+    <!-- Format StartTime and EndTime properly -->
+    <p><strong>Timeslot:</strong> {{.Timeslot.StartTime.Format "2006-01-02 15:04:05"}} to {{.Timeslot.EndTime.Format "2006-01-02 15:04:05"}}</p>
 </div>
 
 <!-- Success or error message -->

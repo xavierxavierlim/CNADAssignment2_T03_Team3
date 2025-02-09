@@ -70,8 +70,8 @@
 <form method="POST">
     <div class="timeslot-buttons">
         {{range .Timeslots}}
-            <!-- When the button is clicked, set the value of the hidden input to the TimeslotID -->
-            <input type="button" class="timeslot-button" value="{{.StartTime.Format "2006-01-02 15:04:05"}} to {{.EndTime.Format "2006-01-02 15:04:05"}}" 
+            <!-- Display each timeslot with the clinic name and available time range -->
+            <input type="button" class="timeslot-button" value="{{.StartTime.Format "2006-01-02 15:04:05"}} to {{.EndTime.Format "2006-01-02 15:04:05"}} at {{.ClinicName}}"
                    onclick="selectTimeslot({{.TimeslotID}})">
         {{end}}
     </div>
