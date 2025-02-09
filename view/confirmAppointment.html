@@ -7,28 +7,32 @@
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAbSXFviix2_Y-zGGqiiumDMIInEL3ocPY&callback=initMap"></script>
     <style>
         body {
-            background-color: #ffffff; /* White background for clarity */
-            color: #333333; /* Dark text for better readability */
+            background-color: #ffffff;
+            color: #333;
             font-family: Arial, sans-serif;
-            font-size: 22px; /* Larger font size for easier reading */
-            line-height: 1.8; /* Increased line height for readability */
+            font-size: 22px;
+            line-height: 1.8;
             margin: 0;
             padding: 20px;
-            text-align: center; /* Center align the content */
+            text-align: center;
         }
 
         h2 {
-            font-size: 36px; /* Larger font size for the title */
-            color: #003366; /* Dark blue color for better contrast */
+            font-size: 36px;
+            color: #003366;
             font-weight: bold;
-            margin-bottom: 20px;
+            margin-bottom: 30px;
         }
 
+        /* Appointment Details */
         .appointment-details {
-            background-color: #f9f9f9; /* Light gray background for appointment details */
+            background-color: #f9f9f9;
             padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 30px;
+            border-radius: 12px;
+            margin: 20px auto;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
 
         .appointment-details p {
@@ -36,17 +40,51 @@
             margin: 10px 0;
         }
 
+        /* Clinic Details */
         .clinic-details {
-            background-color: #f1f1f1; /* Light gray background for clinic details */
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 30px;
+            background-color: #f1f1f1;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px auto;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
 
-        .clinic-name, .clinic-address {
+        .clinic-name {
+            font-size: 26px;
+            color: #003366;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .clinic-address {
             font-size: 22px;
-            color: #555555;
-            margin-top: 5px;
+            color: #555;
+        }
+
+        /* Map */
+        #map {
+            height: 600px;
+            width: 80%;
+            max-width: 1000px;
+            margin: 30px auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Buttons */
+        .update-button {
+            background-color: #003366; /* Dark blue for the back button */
+            color: #ffffff; /* White text */
+            padding: 20px 40px;
+            font-size: 24px;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+            border-radius: 10px;
+            width: 300px;
+            transition: background-color 0.3s ease;
         }
 
         .appointment-button {
@@ -83,27 +121,38 @@
             background-color: #007bb5; /* Darker blue on hover */
         }
 
-        #map {
-            height: 500px;
-            width: 100%;
-            margin-top: 30px;
-        }
-
-        .error, .success {
+        /* Success & Error Messages */
+        .message {
             font-size: 22px;
             margin-top: 20px;
-        }
-
-        .error {
-            color: red;
+            font-weight: bold;
         }
 
         .success {
             color: green;
         }
 
-        input[type="hidden"] {
-            display: none;
+        .error {
+            color: red;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                font-size: 20px;
+            }
+
+            h2 {
+                font-size: 32px;
+            }
+
+            .appointment-details, .clinic-details {
+                width: 90%;
+            }
+
+            .button {
+                font-size: 20px;
+            }
         }
     </style>
 </head>
@@ -124,16 +173,10 @@
     <p class="error">{{.Error}}</p>
 {{end}}
 
-<!-- Clinic Details -->
-<div class="clinic-details">
-    <div class="clinic-name">{{.Clinic.Name}}</div>
-    <div class="clinic-address">{{.Clinic.Address}}</div>
-</div>
 
 <!-- Map Display -->
 <h3>Clinic Location</h3>
-<button onclick="trackLocation()">Update Location</button>
-<p id="location-info">Waiting for location...</p>
+<button class="update-button" onclick="trackLocation()">Update Location</button>
 <div id="map"></div>
 
 <!-- Form to confirm the appointment -->
@@ -161,13 +204,13 @@
                         lng: position.coords.longitude
                     };
 
-                    // Initialize map centered on user & set higher zoom level
+                    // Initialize Google Map
                     map = new google.maps.Map(document.getElementById("map"), {
                         center: userLocation,
-                        zoom: 15, // Increased zoom level
+                        zoom: 14,
                     });
 
-                    // Add user location marker
+                    // User Location Marker
                     userMarker = new google.maps.Marker({
                         position: userLocation,
                         map: map,
@@ -175,11 +218,8 @@
                         icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
                     });
 
-                    // Recenter the map smoothly on user's location
-                    map.setCenter(userLocation);
-
-                    // Fetch clinic locations from the database
-                    fetchClinicMarkerByTimeslot();
+                    // Fetch nearest clinics and display them
+                    getNearestClinics(userLocation.lat, userLocation.lng);
                 },
                 (error) => {
                     console.error("Error getting location:", error);
@@ -192,65 +232,71 @@
         }
     }
 
-    function fetchClinicMarkerByTimeslot(timeslotID) {
-        console.log("Fetching clinic details for Timeslot ID:", timeslotID);
-
-        fetch(`/getClinicByTimeslot?timeslot_id=${timeslotID}`)
+    function getNearestClinics(userLat, userLng) {
+        fetch(`http://localhost:8083/getNearestClinics?lat=${userLat}&lng=${userLng}`)
             .then(response => response.json())
-            .then(clinic => {
-                console.log("Clinic Data Received:", clinic);
-
-                // Check if valid clinic data is received
-                if (!clinic || !clinic.latitude || !clinic.longitude) {
-                    console.error("Invalid clinic data:", clinic);
-                    alert("Clinic details not found.");
+            .then(data => {
+                console.log("Received clinic data:", data); // Debugging: Check API response
+                if (!Array.isArray(data) || data.length === 0) {
+                    console.error("No clinics found or invalid data format.");
+                    document.getElementById("loading").innerHTML = "No clinics found.";
                     return;
                 }
-
-                const clinicLocation = { 
-                    lat: parseFloat(clinic.latitude), 
-                    lng: parseFloat(clinic.longitude) 
-                };
-
-                console.log("Setting Clinic Marker at:", clinicLocation);
-
-                // Initialize map if not already initialized
-                if (!map) {
-                    initMap(clinicLocation);
-                } else {
-                    map.setCenter(clinicLocation); // Center map on clinic
-                    addClinicMarker(clinicLocation, clinic);
-                }
+                plotClinicsOnMap(data);
             })
-            .catch(error => console.error("Error fetching clinic:", error));
+            .catch(error => {
+                console.error("Error fetching clinics:", error);
+                document.getElementById("loading").innerHTML = "Failed to load clinics.";
+            });
     }
 
-    function addClinicMarker(location, clinic) {
-        console.log("Adding Clinic Marker at:", location);
+    function plotClinicsOnMap(clinics) {
+        console.log("Plotting clinics on map:", clinics); // Debugging: Check if clinics exist
+        clinicMarkers.forEach(marker => marker.setMap(null)); // Clear old markers
+        clinicMarkers = [];
 
-        let marker = new google.maps.Marker({
-            position: location,
-            map: map,
-            title: clinic.name,
-            icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+        clinics.forEach(clinic => {
+            if (!clinic.latitude || !clinic.longitude) {
+                console.error("Invalid clinic data:", clinic); // Debugging: Check if lat/lng exist
+                return;
+            }
+
+            const clinicLocation = { 
+                lat: parseFloat(clinic.latitude), 
+                lng: parseFloat(clinic.longitude) 
+            };
+
+            console.log("Adding marker for clinic:", clinic.name, clinicLocation); // Debugging
+
+            let marker = new google.maps.Marker({
+                position: clinicLocation,
+                map: map,
+                title: clinic.name,
+                icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+            });
+
+            let infoWindow = new google.maps.InfoWindow({
+                content: `
+                    <div style="color: black; font-weight: bold; font-size: 14px;">
+                        <h3 style="color: black;">${clinic.name}</h3>
+                        <p style="color: black;">${clinic.address}</p>
+                        <p style="color: black;">Contact: ${clinic.contact_no}</p>
+                    </div>
+                `
+            });
+
+            marker.addListener("click", () => {
+                infoWindow.open(map, marker);
+            });
+
+            clinicMarkers.push(marker);
         });
 
-        let infoWindow = new google.maps.InfoWindow({
-            content: `
-                <div style="color: black; font-weight: bold; font-size: 14px;">
-                    <h3 style="color: black;">${clinic.name}</h3>
-                    <p style="color: black;">${clinic.address}</p>
-                    <p style="color: black;">Contact: ${clinic.contact_no}</p>
-                </div>
-            `
-        });
-
-        marker.addListener("click", () => {
-            infoWindow.open(map, marker);
-        });
-
-        clinicMarkers.push(marker);
+        if (clinicMarkers.length === 0) {
+            console.warn("No clinic markers were added.");
+        }
     }
+
 
     window.onload = initMap;
 </script>

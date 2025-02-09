@@ -35,6 +35,15 @@ func GetClinicsHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 
 // GetClinicByIDHandler - Retrieve a single clinic by its ID
 func GetClinicByIDHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	w.Header().Set("Access-Control-Allow-Origin", "*") // Allow all origins
+	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+	if r.Method == "OPTIONS" {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return

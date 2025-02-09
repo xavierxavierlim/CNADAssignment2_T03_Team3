@@ -172,7 +172,7 @@ func setupClinicHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/clinics", func(w http.ResponseWriter, r *http.Request) {
 		controller.GetClinicsHandler(w, r, db)
 	})
-	mux.HandleFunc("/clinic", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/getClinicByID", func(w http.ResponseWriter, r *http.Request) {
 		controller.GetClinicByIDHandler(w, r, db)
 	})
 	mux.HandleFunc("/getClinicByTimeslot", func(w http.ResponseWriter, r *http.Request) {
