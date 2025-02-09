@@ -66,3 +66,22 @@ func GetClinicsHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(clinics)
 }
+
+// Function to retrieve clinic details based on a timeslot ID
+func GetClinicByTimeslot(db *sql.DB, timeslotID int) (*Clinic, error) {
+	var clinic Clinic
+	err := db.QueryRow(`
+        SELECT c.id, c.name, c.address, c.latitude, c.longitude, c.contact_no
+        FROM Clinic c
+        JOIN Timeslot t ON c.id = t.ClinicID
+        WHERE t.TimeslotID = ?`, timeslotID).
+		Scan(&clinic.ID, &clinic.Name, &clinic.Address, &clinic.Latitude, &clinic.Longitude, &clinic.ContactNo)
+
+	if err != nil {
+		log.Printf("Error fetching clinic for timeslot %d: %v", timeslotID, err)
+		return nil, err
+	}
+
+	log.Printf("✅ Clinic Retrieved: %+v", clinic) // Debugging Log
+	return &clinic, nil
+}

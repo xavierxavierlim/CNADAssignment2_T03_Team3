@@ -4,7 +4,6 @@ import (
 	model "CNADAssignment2_T03_Team3/server"
 	"database/sql"
 	"encoding/json"
-	"html/template"
 	"log"
 	"net/http"
 	"strconv"
@@ -63,35 +62,51 @@ func GetClinicByIDHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	json.NewEncoder(w).Encode(clinic)
 }
 
-// RenderClinicsPage - Serve an HTML page displaying clinics on a map
-func RenderClinicsPage(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+// GetClinicByTimeslotHandler handles HTTP request to get clinic details for a given timeslot
+func GetClinicByTimeslotHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	// Retrieve the cookie containing the selected timeslot
+	timeslotCookie, err := r.Cookie("selected_timeslot")
+	if err != nil {
+		log.Println("Error retrieving timeslot cookie:", err)
+		http.Error(w, "No timeslot selected", http.StatusBadRequest)
 		return
 	}
 
-	clinics, err := model.GetAllClinics(db)
-	if err != nil {
-		log.Printf("Database error: %v\n", err)
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+	// Convert the timeslot ID (which is stored as a string) to an integer
+	timeslotInt, err := strconv.Atoi(timeslotCookie.Value)
+	if err != nil || timeslotInt <= 0 {
+		log.Printf("Error converting timeslotID to integer: %v", err)
+		http.Error(w, "Invalid timeslot ID", http.StatusBadRequest)
 		return
 	}
 
-	// Parse and execute the HTML template, injecting the clinic data
-	tmpl, err := template.ParseFiles("view/clinics.html")
+	// Fetch the timeslot details from the database
+	log.Printf("Fetching details for Timeslot ID: %d", timeslotInt)
+	timeslot, err := model.GetTimeslotDetails(db, timeslotInt)
 	if err != nil {
-		log.Printf("Template parsing error: %v\n", err)
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		log.Printf(" Error fetching timeslot details: %v", err)
+		http.Error(w, "Timeslot not found", http.StatusNotFound)
 		return
 	}
 
-	err = tmpl.Execute(w, struct {
-		Clinics []model.Clinic
-	}{
-		Clinics: clinics,
-	})
-	if err != nil {
-		log.Printf("Template execution error: %v\n", err)
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+	// Validate that ClinicID exists
+	if timeslot.ClinicID == 0 {
+		log.Println("Timeslot has no associated clinic")
+		http.Error(w, "No clinic associated with this timeslot", http.StatusNotFound)
+		return
 	}
+
+	// Fetch the clinic details based on the clinic ID linked to the timeslot
+	log.Printf("Fetching clinic details for Clinic ID: %d", timeslot.ClinicID)
+	clinic, err := model.GetClinicByID(db, timeslot.ClinicID)
+	if err != nil {
+		log.Printf("Error fetching clinic details for Clinic ID %d: %v", timeslot.ClinicID, err)
+		http.Error(w, "Clinic not found", http.StatusNotFound)
+		return
+	}
+
+	// Log and send the data as a JSON response
+	log.Printf(" Sending Clinic Data: %+v", clinic)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(clinic)
 }

@@ -150,8 +150,9 @@ func setupMainGatewayHandlers(db *sql.DB) http.Handler {
 	mux.HandleFunc("/clinic", func(w http.ResponseWriter, r *http.Request) {
 		controller.GetClinicByIDHandler(w, r, db)
 	})
-	mux.HandleFunc("/clinicMap", func(w http.ResponseWriter, r *http.Request) {
-		controller.RenderClinicsPage(w, r, db)
+
+	mux.HandleFunc("/getClinicByTimeslot", func(w http.ResponseWriter, r *http.Request) {
+		controller.GetClinicByTimeslotHandler(w, r, db)
 	})
 
 	return mux

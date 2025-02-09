@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Confirm Appointment</title>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAbSXFviix2_Y-zGGqiiumDMIInEL3ocPY&callback=initMap"></script>
     <style>
         body {
             background-color: #000000;
@@ -74,6 +75,120 @@
     <p class="error">{{.Error}}</p>
 {{end}}
 
+ <h1>Clinic Location</h1>
+    <button onclick="trackLocation()">Update Location</button>
+    <p id="location-info">Waiting for location...</p>
+    <div id="map" style="height: 500px; width: 100%;"></div>
+
+
+    <script>
+        let map;
+        let userMarker;
+        let clinicMarkers = [];
+        
+        function initMap() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+
+                        // **Initialize map centered on user & set higher zoom level**
+                        map = new google.maps.Map(document.getElementById("map"), {
+                            center: userLocation,
+                            zoom: 15, // **Increased zoom level**
+                        });
+
+                        // **Add user location marker**
+                        userMarker = new google.maps.Marker({
+                            position: userLocation,
+                            map: map,
+                            title: "Your Location",
+                            icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+                        });
+
+                        // **Recenter the map smoothly on user's location**
+                        map.setCenter(userLocation);
+
+                        // Fetch clinic locations from the database
+                        fetchClinicMarkerByTimeslot();
+                    },
+                    (error) => {
+                        console.error("Error getting location:", error);
+                        alert("Unable to retrieve location. Please allow location access.");
+                    },
+                    { enableHighAccuracy: true, maximumAge: 0 }
+                );
+            } else {
+                alert("Geolocation is not supported by your browser.");
+            }
+        }
+
+        function fetchClinicMarkerByTimeslot(timeslotID) {
+            console.log("Fetching clinic details for Timeslot ID:", timeslotID);
+
+            fetch(`/getClinicByTimeslot?timeslot_id=${timeslotID}`)
+                .then(response => response.json())
+                .then(clinic => {
+                    console.log("Clinic Data Received:", clinic);
+
+                    // Check if valid clinic data is received
+                    if (!clinic || !clinic.latitude || !clinic.longitude) {
+                        console.error("Invalid clinic data:", clinic);
+                        alert("Clinic details not found.");
+                        return;
+                    }
+
+                    const clinicLocation = { 
+                        lat: parseFloat(clinic.latitude), 
+                        lng: parseFloat(clinic.longitude) 
+                    };
+
+                    console.log("Setting Clinic Marker at:", clinicLocation);
+
+                    // Initialize map if not already initialized
+                    if (!map) {
+                        initMap(clinicLocation);
+                    } else {
+                        map.setCenter(clinicLocation); // Center map on clinic
+                        addClinicMarker(clinicLocation, clinic);
+                    }
+                })
+                .catch(error => console.error("Error fetching clinic:", error));
+        }
+
+
+        function addClinicMarker(location, clinic) {
+            console.log("Adding Clinic Marker at:", location);
+
+            let marker = new google.maps.Marker({
+                position: location,
+                map: map,
+                title: clinic.name,
+                icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+            });
+
+            let infoWindow = new google.maps.InfoWindow({
+                content: `
+                    <div style="color: black; font-weight: bold; font-size: 14px;">
+                        <h3 style="color: black;">${clinic.name}</h3>
+                        <p style="color: black;">${clinic.address}</p>
+                        <p style="color: black;">Contact: ${clinic.contact_no}</p>
+                    </div>
+                `
+            });
+
+            marker.addListener("click", () => {
+                infoWindow.open(map, marker);
+            });
+
+            clinicMarkers.push(marker);
+
+        }
+        window.onload = initMap;
+    </script>
 <!-- Form to confirm the appointment -->
 <form method="POST" action="/confirm-appointment">
     <input type="hidden" name="confirm" value="true">

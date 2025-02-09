@@ -216,7 +216,9 @@ func ConfirmAppointment(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 			"Success":  "Appointment created successfully",
 			"Timeslot": timeslot,
 		})
+
 		return
+
 	}
 
 	// If method is not POST or 'confirm' is not true, render the page without confirmation
