@@ -131,7 +131,7 @@ VALUES
 ('2025-03-01 06:00:00', '2025-03-01 07:00:00', 3),  -- Downtown Dental
 ('2025-03-01 07:00:00', '2025-03-01 08:00:00', 4);  -- GoodLife Clinic
 */
-
+/*
 -- Insert new 1-hour timeslots on February 28, 2025, with SGT times and link to clinics
 -- HealthCare Clinic (ClinicID = 1)
 INSERT INTO Timeslot (StartTime, EndTime, ClinicID)
@@ -212,8 +212,14 @@ VALUES
 ('2025-02-28 11:00:00', '2025-02-28 12:00:00', 10),  -- Bukit Timah Nam Sang Clinic
 ('2025-02-28 12:00:00', '2025-02-28 13:00:00', 10),  -- Bukit Timah Nam Sang Clinic
 ('2025-02-28 13:00:00', '2025-02-28 14:00:00', 10);  -- Bukit Timah Nam Sang Clinic
-
-
+*/
+-- Bukit Timah Nam Sang Clinic (ClinicID = 10)
+INSERT INTO Timeslot (StartTime, EndTime, ClinicID)
+VALUES
+('2025-02-25 10:00:00', '2025-02-25 11:00:00', 10),  -- Bukit Timah Nam Sang Clinic
+('2025-02-25 11:00:00', '2025-02-25 12:00:00', 10),  -- Bukit Timah Nam Sang Clinic
+('2025-02-25 12:00:00', '2025-02-25 13:00:00', 10),  -- Bukit Timah Nam Sang Clinic
+('2025-02-25 13:00:00', '2025-02-25 14:00:00', 10);  -- Bukit Timah Nam Sang Clinic
 -- Select data for validation
 SELECT * FROM User;
 SELECT * FROM Assessment;

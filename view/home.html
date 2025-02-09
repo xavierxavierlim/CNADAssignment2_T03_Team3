@@ -279,6 +279,14 @@
                 tableBody.innerHTML += row;
             });
         }
+
+        function selectClinic(clinicId) {
+            // Store the clinic ID in a cookie or localStorage
+            document.cookie = `selected_clinic=${clinicId}; path=/`;
+
+            // Redirect to the booking page and pass the clinic ID as a URL parameter
+            window.location.href = `/book-appointment?clinicID=${clinicId}`;
+        }
     </script>
 
     <!-- Dashboard -->
