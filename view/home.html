@@ -156,20 +156,16 @@
 </head>
 <body>
     <!-- Header -->
+    <!-- Header -->
     <header>
         <h1>ElderCare</h1>
         <nav>
             <a href="/home">Home</a>
-            <a href="/vehicles">Vehicles</a>
-            <a href="/rental">Rental History</a>
-            <a href="/logout">Logout</a>
             <a href="/profile">Profile</a>
             <a href="/assessment">Assessment</a>
             <a href="/assessmenthistory">Assessment History</a>
-            <a href="/view_appointments">View Appointments</a>
             <a href="/logout">Logout</a>
         </nav>
-
     </header>
 
     <!-- Welcome Section -->
@@ -177,15 +173,14 @@
         <h2>Welcome, {{.Username}}!</h2>
         <p>Your friendly self-assessment platform.</p>
 
-        {{if and (gt .AverageScore 0) (lt .AverageScore 4)}}
-        <p><b>{{.LowScoreMessage}}</b></p>
-        {{end}}
+        <p><b>{{.Message}}</b></p>
     </div>
-<!-- Google Translate Section (Moved for Visibility) -->
-<div id="translate-container">
-    <p>Select Language:</p>
-    <div id="google_translate_element"></div>
-</div>
+    
+    <!-- Google Translate Section (Moved for Visibility) -->
+    <div id="translate-container">
+        <p>Select Language:</p>
+        <div id="google_translate_element"></div>
+    </div>
 
     <h1>Clinic Location</h1>
     <button onclick="trackLocation()">Update Location</button>
@@ -283,33 +278,20 @@
         window.onload = initMap;
     </script>
 
-   
     <!-- Dashboard Content -->
     <div class="dashboard">
         <h3>Dashboard</h3>
 
         <div class="section">
-            <h4>Your Rental History</h4>
-            <p>View your past rentals.</p> 
-            <a href="/rental" class="btn">View Rental History</a>
+            <h4>Assessment</h4>
+            <p>Take a short questionaire to check your physical well-being.</p> 
+            <a href="/assessment" class="btn">Take Assessment</a>
         </div>
 
         <div class="section">
-            <h4>Available Vehicles</h4>
-            <p>Explore our fleet of vehicles and find the perfect one for your next trip.</p>
-            <a href="/vehicles" class="btn">View Vehicles</a>
-        </div>
-
-        <div class="section">
-            <h4>Your Reservations</h4>
-            <p>View your recent reservations.</p>
-            <a href="/reservations" class="btn">View Reservations</a>
-        </div>
-
-        <div class="section">
-            <h4>Upgrade Your Membership</h4>
-            <p>Want more benefits? Upgrade to our premium tier today!</p>
-            <a href="/membership" class="btn">Upgrade Now</a>
+            <h4>Assessment Results History</h4>
+            <p>View your past assessment results.</p>
+            <a href="/assessmenthistory" class="btn">View Assessment History</a>
         </div>
 
         <div class="section">
