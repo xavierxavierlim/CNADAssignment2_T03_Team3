@@ -28,6 +28,8 @@ func decodeCookie(value string) (string, error) {
 	decoded, err := base64.URLEncoding.DecodeString(value)
 	return string(decoded), err
 }
+
+// render the index page
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		tmpl, err := template.ParseFiles("view/index.html")
@@ -100,10 +102,10 @@ func sendResetPasswordEmail(email, token string) {
 	link := fmt.Sprintf("http://localhost:8080/resetPassword?token=%s", token)
 	message := fmt.Sprintf("Subject: Password Reset\n\nClick on the following link to reset your password: %s", link)
 
-	senderEmail := "frostreact@gmail.com"
-	senderPassword := "opwaivxpbyzdzdgo" // Password retrieved from app password
+	senderEmail := "frostreact@gmail.com" //sender email
+	senderPassword := "opwaivxpbyzdzdgo"  // Password retrieved from app password
 	smtpServer := "smtp.gmail.com"
-	smtpPort := "587"
+	smtpPort := "587" // Gmail's SMTP port
 
 	auth := smtp.PlainAuth("", senderEmail, senderPassword, smtpServer)
 
@@ -651,6 +653,8 @@ func ForgotPasswordHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		tmpl.Execute(w, nil)
 	}
 }
+
+// render the forgotPasswordSuccess page
 func ForgotPasswordSuccessHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		tmpl, err := template.ParseFiles("view/forgotPasswordSuccess.html")
@@ -689,7 +693,7 @@ func ResetPasswordHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		http.Error(w, "Invalid or expired token", http.StatusBadRequest)
 		return
 	}
-
+	//if verification is successful, render the reset password page
 	if r.Method == http.MethodGet {
 		tmpl, err := template.ParseFiles("view/resetPassword.html")
 		if err != nil {
@@ -778,6 +782,8 @@ func ResendVerificationHandler(w http.ResponseWriter, r *http.Request, db *sql.D
 	sendVerificationEmail(email, newToken)
 	fmt.Fprintln(w, "New verification email sent.")
 }
+
+// render the resetPasswordSuccess page handler
 func ResetPasswordSuccessHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		tmpl, err := template.ParseFiles("view/resetPasswordSuccess.html")
@@ -791,7 +797,7 @@ func ResetPasswordSuccessHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// Helper function to render error messages with token
+// Helper function to render error messages within reset password page
 func renderResetPasswordError(w http.ResponseWriter, token, message string) {
 	tmpl, err := template.ParseFiles("view/resetPassword.html")
 	if err != nil {
@@ -809,6 +815,8 @@ func renderResetPasswordError(w http.ResponseWriter, token, message string) {
 		ErrorMessage: message,
 	})
 }
+
+// Helper function to render error messages within profile page
 func renderProfileError(w http.ResponseWriter, username, email, dob, contactNo, errorMessage string) {
 	tmpl, _ := template.ParseFiles("view/profile.html")
 	tmpl.Execute(w, ProfileData{
