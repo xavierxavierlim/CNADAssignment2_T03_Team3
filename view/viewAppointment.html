@@ -3,101 +3,117 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Appointments</title>
+    <title>Your Appointments</title>
     <style>
         /* High contrast color scheme */
         body {
-            background-color: #000000; /* Black background for high contrast */
-            color: #ffffff; /* White text for readability */
+            background-color: white; /* White background for better visibility */
+            color: #333333; /* Dark text for readability */
             font-family: Arial, sans-serif; /* Sans-serif font for better readability */
-            font-size: 18px; /* Larger font size for readability */
+            font-size: 20px; /* Larger font size for readability */
             line-height: 1.6; /* Better line spacing */
-            margin: 20px;
+            margin: 30px;
+            text-align: center; /* Center align the content */
         }
 
         h2 {
-            font-size: 24px; /* Larger header font */
+            font-size: 30px; /* Larger header font */
             font-weight: bold;
-            color: #FFD700; /* Gold color for headers */
+            color: #003366; /* Dark blue for headers */
+            margin-bottom: 20px;
         }
 
         table {
-            width: 100%;
+            width: 80%; /* Center the table with some margin */
             border-collapse: collapse;
+            margin: 0 auto; /* Center the table horizontally */
             margin-top: 20px;
         }
 
         th, td {
             padding: 15px;
-            text-align: left;
-            font-size: 20px; /* Larger text for table content */
-            border: 2px solid #fff; /* White borders for table cells */
+            text-align: center;
+            font-size: 22px; /* Larger text for table content */
+            border: 2px solid #ddd; /* Light gray borders for table cells */
         }
 
         th {
-            background-color: #333333; /* Dark gray for table header */
-            color: #FFD700; /* Gold text for contrast */
+            background-color: #003366; /* Dark blue for table header */
+            color: white; /* White text for table header */
             font-weight: bold;
         }
 
         tr:nth-child(even) {
-            background-color: #444444; /* Dark gray for even rows */
+            background-color: #f2f2f2; /* Light gray for even rows */
         }
 
         tr:nth-child(odd) {
-            background-color: #333333; /* Darker gray for odd rows */
+            background-color: #e6f2ff; /* Light blue for odd rows */
         }
 
         td {
-            color: #ffffff; /* White text for table cells */
+            color: #333333; /* Dark text for table cells */
         }
 
-        /* Add some space around the no appointments message */
+        /* No appointments message */
         p {
-            font-size: 20px;
-            color: #FFD700; /* Gold text for "No appointments found" */
+            font-size: 24px;
+            color: #003366; /* Dark blue text for "No appointments" */
+            font-weight: bold;
         }
 
-        /* Buttons (if any) */
+        /* Button style */
         button {
-            background-color: #FFD700;
-            color: #000000;
-            padding: 10px 20px;
-            font-size: 20px;
+            background-color: #003366;
+            color: white;
+            padding: 15px 30px;
+            font-size: 22px;
             border: none;
             cursor: pointer;
-            margin-top: 20px;
-            border-radius: 5px;
+            margin-top: 30px;
+            border-radius: 10px;
         }
 
         button:hover {
-            background-color: #ffcc00; /* Lighter gold on hover */
+            background-color: #005b99; /* Darker blue on hover */
+        }
+
+        /* Back to Home Button */
+        .back-button {
+            background-color: #003366;
+            color: white;
+            padding: 15px 30px;
+            font-size: 22px;
+            border: none;
+            cursor: pointer;
+            margin-top: 30px;
+            border-radius: 10px;
+        }
+
+        .back-button:hover {
+            background-color: #005b99; /* Darker blue on hover */
         }
     </style>
 </head>
 <body>
 
-<h2>Appointments for User ID: {{.UserID}}</h2>
+<h2>Your Appointments</h2>
 
 {{if .Appointments}}
     <table>
         <thead>
             <tr>
-                <th>Appointment ID</th>
                 <th>Appointment Date</th>
                 <th>Status</th>
-                <th>Priority</th>
-                <th>Assessment Result ID</th>
+                <th>Clinic</th>
             </tr>
         </thead>
         <tbody>
             {{range .Appointments}}
                 <tr>
-                    <td>{{.AppointmentID}}</td>
-                    <td>{{.AppointmentDate}}</td>
+                    <td>{{.AppointmentDate.Format "2006-01-02 15:04:05"}}</td>
                     <td>{{.Status}}</td>
-                    <td>{{.Priority}}</td>
-                    <td>{{if .AssessmentResultID}}{{.AssessmentResultID}}{{else}}No Assessment{{end}}</td>
+                    <td>{{.ClinicName}}</td>
                 </tr>
             {{end}}
         </tbody>
@@ -105,6 +121,11 @@
 {{else}}
     <p>No appointments found.</p>
 {{end}}
+
+<!-- Back to Home Button -->
+<form action="/home">
+    <button type="submit" class="back-button">Back to Home</button>
+</form>
 
 </body>
 </html>
