@@ -63,6 +63,7 @@ Steps to run the application with Docker
 - Open Docker Desktop
 - Create new terminal
 - cd to where the project folder is(e.g. c:\..\..\CNADAssignment2_T03_Team3)
+- Create a new network: docker network create cnad-network
 - Build the image by running this command: docker build -t cnad-assignment2 .
 - Build the project container: docker run -p 8080:8080 -p 8081:8081 -p 8082:8082 -p 8083:8083 cnad-assignment2
 - Control + C to enable typing in the terminal
