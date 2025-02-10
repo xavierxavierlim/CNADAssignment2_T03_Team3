@@ -3,37 +3,42 @@
 The solution we have developed is a user-friendly website designed to help the elderly conduct preliminary self-assessments from the comfort of their own homes. Vulnerable cases are flagged for further clinical evaluation by healthcare professionals. Our website is composed of several loosely-coupled features, including user management, assessments, appointments, and clinic information, all seamlessly integrated to ensure smooth operation. Users can easily register and log in, perform self-assessment exercises, book appointments, and access information about nearby clinics, including directions on how to reach them. This cohesive design allows us to provide a comprehensive, accessible platform that supports the elderly in managing their health while ensuring timely intervention when necessary.
 
 Key Features:
-- General 
-    - Multi-language translation
 
-- User Service 
-    - Registration
-    - Login
-    - View profile details
-    - Update profile details
+- General
+
+  - Multi-language translation
+
+- User Service
+
+  - Registration
+  - Login
+  - View profile details
+  - Update profile details
 
 - Assessment Service
-    - Display assessment questions page by page
-    - Each question has a guide on how to perform the exercise
-    - Submit assessment responses
-    - Calculate if users should seek further assessment
-    - View assessment results history
+
+  - Display assessment questions page by page
+  - Each question has a guide on how to perform the exercise
+  - Submit assessment responses
+  - Calculate if users should seek further assessment
+  - View assessment results history
 
 - Appointment Service
-    - View available appointment time slots 
-    - Book appointments 
-    - View past appointments
-    - Update appointment details
-    - Delete appointment
+
+  - View available appointment time slots
+  - Book appointments
+  - View past appointments
+  - Update appointment details
+  - Delete appointment
 
 - Clinic Service
-    - Display the clinics that are the nearest to users
-    - Display map with Google API with real-time location tracking
-    - Open clinic locations with Google Map
- 
+  - Display the clinics that are the nearest to users
+  - Display map with Google API with real-time location tracking
+  - Open clinic locations with Google Map
+
 Link to our Architecture Diagram: https://lucid.app/lucidspark/df3bd7b1-31e0-44a3-8f3c-5d13a8042552/edit?viewport_loc=-2544%2C-692%2C5120%2C2622%2C0_0&invitationId=inv_b5a56f20-553b-47be-a8ea-4c241e0e28df
 Architecture Diagram Image: https://github.com/user-attachments/assets/d37bc2a1-e1f8-4904-8a0d-491d41844f92
- 
+
 The design of this microservices-based system focuses on achieving modularity, scalability, and efficient communication through RESTful APIs. The core functionality is distributed across several independent microservices, each responsible for a specific domain, ensuring clear separation of concerns. To maintain data consistency and reduce redundancy, all server components share a centralised database, with each microservice interacting with its designated table and any other relevant tables within the database. This design choice allows for streamlined data management while enabling microservices to operate independently, facilitating scalability, ease of maintenance, and flexibility for future enhancements. The program is decomposed into coherent and reusable units with high cohesion and loose coupling, making it easier to modify or extend individual services without affecting the overall system. The architecture is cloud-native compatible, adopting cloud best practices such as containerization, automated scaling, and managed services to maximize operational efficiency. Cloud-native concepts are well-utilized to ensure the system can efficiently recover from failures, minimizing any impact on business operations and maintaining high availability and resilience. By leveraging cloud infrastructure, the system is designed to automatically handle failures and scale as needed, maximizing ROI and ensuring continuous, uninterrupted service to users.
 
 The User Service is responsible for handling user-related functionalities. It allows users to register and log in to the platform, ensuring a secure and personalized experience. Once logged in, users can view and update their profile details, enabling them to maintain accurate and up-to-date information. This service ensures smooth management of user accounts, from registration to profile management.
@@ -52,6 +57,25 @@ The centralised database, ElderlyAssssmentDB, ensures consistency across the sys
 
 To set up and run the microservices, follow these steps. Firstly, clone the repository into your local machine from GitHub and ensure that Go and MySQL are installed. Secondly, install the required packages, which are "github.com/go-sql-driver/mysql" for connecting to the database, "github.com/joho/godotenv" for loading the environment variables from the env file and "github.com/gorilla/mux" for routing incoming HTTP requests to the appropriate handler functions based on URL patterns and HTTP methods. Thirdly, update the go.mod file by changing the module name to match the name of the folder containing all the project files. Fourthly, modify the main.go file by updating the controller path to reflect your folder structure. The path should include your folder name, followed by the name of the nested folder, and "client" (e.g., "CNADAssignment2_T03_Team3/client"). Lastly, in the client folder, update the model path in all files to point to your folder name, followed by the nested folder and "server" (e.g., "CNADAssignment2_T03_Team3/server"). Once these modifications are complete, you can execute the main.go file to run the entire application.
 
+Steps to implement Docker
+
+- Open Docker Desktop
+- Create new terminal
+- cd to where the project folder is(e.g. c:\..\..\CNADAssignment2_T03_Team3)
+- in docker-compose.yml file change the root password and password to YOUR OWN MYSQL password
+- Build the image by running this command: docker build -t cnad-assignment2 .
+- Build the project container: docker run -p 8080:8080 -p 8081:8081 -p 8082:8082 -p 8083:8083 cnad-assignment2
+- Build MYSQL image and container with linkage to cnad-network: docker run -d --name my_mysql_db --network cnad-network -e MYSQL_ROOT_PASSWORD=password123 -e MYSQL_DATABASE=ElderlyAssessmentDB -e MYSQL_USER=myuser -e MYSQL_PASSWORD=password123 -p 3306:3306 mysql:latest
+- Make sure both containers are running
+- Link the container of your project to the same network as MYSQL container : docker network connect cnad-network (container name)
+- Start a shell session inside the project container: docker exec -it (container name) sh
+- Download MYSQL client inside the container to connect to a remote MYSQL database: apt update && apt install -y default-mysql-client
+- Log into the database: mysql -h my_mysql_db -u myuser -ppassword123 ElderlyAssessmentDB
+- Create and insert tables and data from ElderlyAssessment.sql file.
+- Exit out of MYSQL database and within the container by typing "EXIT;"
+- Restart the project container
+- Browse the project in your webpage
+
 References
 https://www.skimble.com/exercises/1100-lateral-leg-lifts-how-to-do-exercise
 https://www.youtube.com/embed/L3EJ6R5CrOg?si=fZf9gdL84TQHheJN
@@ -60,6 +84,5 @@ https://s3assets.skimble.com/assets/5724/skimble-workout-trainer-exercise-latera
 https://www.youtube.com/embed/TLGgc3NBNjY?si=Wj4r6A1ub06ylcib&start=410
 https://www.youtube.com/embed/ZUuYbRgcHmg?si=9Ll3iI85EtpeRDwS
 https://www.youtube.com/embed/WCFCdxzFBa4?si=FAYDFzK10_irFySQ
-
-
-
+https://lottiefiles.com/free-animation/tick-zHEhLpppxU
+https://lottiefiles.com/free-animation/cross-CFtVpSYnPX
