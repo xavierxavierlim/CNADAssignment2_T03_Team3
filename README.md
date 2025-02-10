@@ -57,7 +57,7 @@ The centralised database, ElderlyAssssmentDB, ensures consistency across the sys
 
 To set up and run the microservices, follow these steps. Firstly, clone the repository into your local machine from GitHub and ensure that Go and MySQL are installed. Secondly, install the required packages, which are "github.com/go-sql-driver/mysql" for connecting to the database, "github.com/joho/godotenv" for loading the environment variables from the env file and "github.com/gorilla/mux" for routing incoming HTTP requests to the appropriate handler functions based on URL patterns and HTTP methods. Thirdly, update the password in the environment (.env) file to match the one you set for MySQL database access. Fourhtly, update the go.mod file by changing the module name to match the name of the folder containing all the project files. Fifthly, modify the main.go file by updating the controller path to reflect your folder structure. The path should include your folder name, followed by the name of the nested folder, and "client" (e.g., "CNADAssignment2_T03_Team3/client"). Lastly, in the client folder, update the model path in all files to point to your folder name, followed by the nested folder and "server" (e.g., "CNADAssignment2_T03_Team3/server"). Once these modifications are complete, you can execute the main.go file to run the entire application.
 
-Steps to implement Docker
+Steps to run the application with Docker
 
 - Open Docker Desktop
 - Create new terminal
