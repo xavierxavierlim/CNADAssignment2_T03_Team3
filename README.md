@@ -69,8 +69,8 @@ Steps to run the application with Docker
 - Control + C to enable typing in the terminal
 - Build MYSQL image and container with linkage to cnad-network: docker run -d --name my_mysql_db --network cnad-network -e MYSQL_ROOT_PASSWORD=password123 -e MYSQL_DATABASE=ElderlyAssessmentDB -e MYSQL_USER=myuser -e MYSQL_PASSWORD=password123 -p 3306:3306 mysql:latest
 - Make sure both containers are running
-- Link the container of your project to the same network as MYSQL container : docker network connect cnad-network (container name)
-- Start a shell session inside the project container: docker exec -it (container name) sh
+- Link the container of your project to the same network as MYSQL container : docker network connect cnad-network (project container name)
+- Start a shell session inside the project container: docker exec -it (project container name) sh
 - Download MYSQL client inside the container to connect to a remote MYSQL database: apt update && apt install -y default-mysql-client
 - Log into the database: mysql -h my_mysql_db -u myuser -ppassword123 ElderlyAssessmentDB
 - Create and insert tables and data from ElderlyAssessment.sql file.
