@@ -65,6 +65,7 @@ Steps to run the application with Docker
 - in docker-compose.yml file change the root password and password to YOUR OWN MYSQL password
 - Build the image by running this command: docker build -t cnad-assignment2 .
 - Build the project container: docker run -p 8080:8080 -p 8081:8081 -p 8082:8082 -p 8083:8083 cnad-assignment2
+- Control + C enable typing in the terminal
 - Build MYSQL image and container with linkage to cnad-network: docker run -d --name my_mysql_db --network cnad-network -e MYSQL_ROOT_PASSWORD=password123 -e MYSQL_DATABASE=ElderlyAssessmentDB -e MYSQL_USER=myuser -e MYSQL_PASSWORD=password123 -p 3306:3306 mysql:latest
 - Make sure both containers are running
 - Link the container of your project to the same network as MYSQL container : docker network connect cnad-network (container name)
