@@ -40,7 +40,8 @@ Key Features:
 
 Link to our Architecture Diagram: https://lucid.app/lucidspark/df3bd7b1-31e0-44a3-8f3c-5d13a8042552/edit?viewport_loc=-2544%2C-692%2C5120%2C2622%2C0_0&invitationId=inv_b5a56f20-553b-47be-a8ea-4c241e0e28df
 
-Architecture Diagram Image: https://github.com/user-attachments/assets/7b014cf8-8212-46e2-9fd5-032d0f1489fb
+Architecture Diagram Image: https://github.com/user-attachments/assets/d770ebea-f1bf-4cd4-a20e-b26bab8eeb30
+
 
 The design of this microservices-based system focuses on achieving modularity, scalability, and efficient communication through RESTful APIs. The core functionality is distributed across several independent microservices, each responsible for a specific domain, ensuring clear separation of concerns. To maintain data consistency and reduce redundancy, all server components share a centralised database, with each microservice interacting with its designated table and any other relevant tables within the database. This design choice allows for streamlined data management while enabling microservices to operate independently, facilitating scalability, ease of maintenance, and flexibility for future enhancements. The program is decomposed into coherent and reusable units with high cohesion and loose coupling, making it easier to modify or extend individual services without affecting the overall system. The architecture is cloud-native compatible, adopting cloud best practices such as containerization, automated scaling, and managed services to maximize operational efficiency. Cloud-native concepts are well-utilized to ensure the system can efficiently recover from failures, minimizing any impact on business operations and maintaining high availability and resilience. By leveraging cloud infrastructure, the system is designed to automatically handle failures and scale as needed, maximizing ROI and ensuring continuous, uninterrupted service to users.
 
