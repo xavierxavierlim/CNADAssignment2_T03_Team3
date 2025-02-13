@@ -72,7 +72,7 @@
         }
 
         .timeslot-button:hover {
-            background-color: #ffcc00; /* Slightly darker yellow on hover */
+            background-color: #2ec72e; /* green colour on hover */
         }
 
         button {
@@ -134,7 +134,7 @@
         {{range .Timeslots}}
             <!-- Display each timeslot with only the starting date, time, and clinic name -->
             <input type="button" class="timeslot-button" value="{{.StartTime.Format "02 Jan 2006 (Monday)"}}, {{.StartTime.Format "03:04 PM"}} at {{.ClinicName}}"
-                   onclick="selectTimeslot({{.TimeslotID}})">
+                   onclick="selectTimeslot({{.TimeslotID}}, this)">
         {{end}}
     </div>
 
@@ -152,22 +152,20 @@
 
 <script>
     // Function to store the selected timeslot ID in the hidden input field
-    function selectTimeslot(timeslotID) {
-        // Set the hidden input value to the selected timeslot ID
-        document.getElementById('selectedTimeslot').value = timeslotID;
+    function selectTimeslot(timeslotID, button) {
+    // Set the hidden input value to store the selected timeslot ID
+    document.getElementById('selectedTimeslot').value = timeslotID;
 
-        // Provide visual feedback by highlighting the selected button
-        let buttons = document.querySelectorAll('.timeslot-button');
-        buttons.forEach(button => {
-            button.style.backgroundColor = ''; // Reset all button styles
-        });
+    // Reset all buttons to the original yellow color
+    let buttons = document.querySelectorAll('.timeslot-button');
+    buttons.forEach(btn => {
+        btn.style.backgroundColor = '#FFD700'; // Reset to original yellow
+    });
 
-        let selectedButton = document.querySelector(`input[value='${timeslotID}']`);
-        selectedButton.style.backgroundColor = '#ffcc00'; // Highlight selected button
+    // Change the clicked button's color to darker yellow
+    button.style.backgroundColor = '#2ec72e'; // Darker yellow for selection
+}
 
-        // Log for debugging
-        console.log('Timeslot ' + timeslotID + ' selected!');
-    }
 </script>
 
 </body>
