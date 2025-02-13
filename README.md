@@ -38,7 +38,7 @@ Key Features:
   - Display map with Google API with real-time location tracking
   - Open clinic locations with Google Map
 
-Link to our Architecture Diagram: https://lucid.app/lucidspark/df3bd7b1-31e0-44a3-8f3c-5d13a8042552/edit?viewport_loc=-2544%2C-692%2C5120%2C2622%2C0_0&invitationId=inv_b5a56f20-553b-47be-a8ea-4c241e0e28df
+Link to our Architecture Diagram: [https://lucid.app/lucidspark/df3bd7b1-31e0-44a3-8f3c-5d13a8042552/edit?viewport_loc=-2544%2C-692%2C5120%2C2622%2C0_0&invitationId=inv_b5a56f20-553b-47be-a8ea-4c241e0e28df](https://lucid.app/lucidspark/df3bd7b1-31e0-44a3-8f3c-5d13a8042552/edit?viewport_loc=-2544%2C-692%2C5120%2C2622%2C0_0&invitationId=inv_b5a56f20-553b-47be-a8ea-4c241e0e28df)
 
 Architecture Diagram Image: https://github.com/user-attachments/assets/d770ebea-f1bf-4cd4-a20e-b26bab8eeb30
 
