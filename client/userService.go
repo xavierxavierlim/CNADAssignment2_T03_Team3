@@ -413,15 +413,24 @@ func LoginHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 
 // homeHandler renders the home page after verifying if the user is logged in
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
+	cookie, err := r.Cookie("userID")
+	if err != nil || cookie.Value == "" {
+		log.Println("Error retrieving user_id cookie:", err)
+
+		// Redirect to login page if the user is not authenticated
+		http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
+		return
+	}
+
 	usernameCookie, err := r.Cookie("username")
 	if err != nil {
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
 		return
 	}
 
 	username, err := decodeCookie(usernameCookie.Value)
 	if err != nil {
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
 		return
 	}
 
@@ -537,9 +546,20 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	username, err := decodeCookie(cookie.Value) // Ensure this function correctly decodes the cookie
 	if err != nil {
 		log.Println("Error decoding cookie:", err)
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
 		return
 	}
+
+	userIDcookie, err := r.Cookie("userID")
+	if err != nil || cookie.Value == "" {
+		log.Println("Error retrieving user_id cookie:", err)
+
+		// Redirect to login page if the user is not authenticated
+		http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
+		return
+	}
+
+	log.Println("Error retrieving cookie or cookie is empty:", userIDcookie)
 
 	log.Println("Authenticated user:", username) // Debugging log
 
@@ -767,6 +787,18 @@ func ResetPasswordHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		http.Error(w, "Invalid token", http.StatusBadRequest)
 		return
 	}
+
+	cookie, err := r.Cookie("userID")
+	if err != nil || cookie.Value == "" {
+		log.Println("Error retrieving user_id cookie:", err)
+
+		// Redirect to login page if the user is not authenticated
+		http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
+		return
+	}
+
+	// Log the valid user_id cookie
+	log.Printf("Valid user_id cookie found: %s", cookie.Value)
 
 	// Get user ID by reset token
 	userID, err := model.GetUserIDByResetToken(db, token)

@@ -13,6 +13,30 @@ import (
 
 func AssessmentHandler(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	if r.Method == http.MethodGet {
+		userIDCookie, err := r.Cookie("userID")
+
+		if err != nil {
+			log.Println("Error retrieving user_id cookie:", err)
+			http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
+			return
+		}
+
+		// Decode the cookie value (if encoding was applied)
+		decodedUserID, err := decodeCookie(userIDCookie.Value) // Make sure to create this function
+		if err != nil {
+			http.Error(w, "Failed to decode user ID", http.StatusBadRequest)
+			return
+		}
+
+		// Convert userID from string to int
+		userID, err := strconv.Atoi(decodedUserID)
+		if err != nil {
+			http.Error(w, "Invalid user ID format", http.StatusBadRequest)
+			return
+		}
+
+		log.Println("Decoded user_id:", userID)
+
 		// Fetch assessments using the model function
 		assessments, err := model.GetAssessments(db)
 		if err != nil {
@@ -47,7 +71,8 @@ func AssessmentResultHandler(w http.ResponseWriter, r *http.Request, db *sql.DB)
 		userIDCookie, err := r.Cookie("userID")
 
 		if err != nil {
-			http.Error(w, "User ID cookie not found", http.StatusUnauthorized)
+			log.Println("Error retrieving user_id cookie:", err)
+			http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
 			return
 		}
 
@@ -186,7 +211,8 @@ func AssessmentResultsHistoryHandler(w http.ResponseWriter, r *http.Request, db 
 		userIDCookie, err := r.Cookie("userID")
 
 		if err != nil {
-			http.Error(w, "User ID cookie not found", http.StatusUnauthorized)
+			log.Println("Error retrieving user_id cookie:", err)
+			http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
 			return
 		}
 

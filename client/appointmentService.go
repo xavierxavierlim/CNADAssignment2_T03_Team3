@@ -30,7 +30,7 @@ func AvailableTimeslots(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		log.Println("Error retrieving user_id cookie:", err)
 
 		// Redirect to login page if the user is not authenticated
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
 		return
 	}
 
@@ -152,7 +152,7 @@ func AvailableTimeslotsByID(w http.ResponseWriter, r *http.Request, db *sql.DB) 
 		log.Println("Error retrieving user_id cookie:", err)
 
 		// Redirect to login page if the user is not authenticated
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
 		return
 	}
 
@@ -254,7 +254,7 @@ func ConfirmAppointment(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 
 		// Redirect to login page if the user is not authenticated
 		log.Println("User is not authenticated, redirecting to login page.")
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
 		return
 	}
 
@@ -383,7 +383,7 @@ func ViewAppointments(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	cookie, err := r.Cookie("userID")
 	if err != nil || cookie.Value == "" {
 		log.Println("Session error: user_id cookie not found")
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		http.Redirect(w, r, "http://localhost:8080/login", http.StatusSeeOther)
 		return
 	}
 
