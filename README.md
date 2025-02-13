@@ -1,5 +1,7 @@
 # CNADAssignment2_T03_Team3
 
+Note: Please ensure continuous location access is enabled from the registration or login page onward!
+
 The solution we have developed is a user-friendly website designed to help the elderly conduct preliminary self-assessments from the comfort of their own homes. Vulnerable cases are flagged for further clinical evaluation by healthcare professionals. Our website is composed of several loosely-coupled features, including user management, assessments, appointments, and clinic information, all seamlessly integrated to ensure smooth operation. Users can easily register and log in, perform self-assessment exercises, book appointments, and access information about nearby clinics, including directions on how to reach them. This cohesive design allows us to provide a comprehensive, accessible platform that supports the elderly in managing their health while ensuring timely intervention when necessary.
 
 Key Features:
